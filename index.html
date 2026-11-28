@@ -6,7 +6,7 @@
 <title>REGALIA</title>
 <link rel="icon" type="image/jpeg" href="./87ACC6AB-CEB8-471A-A84D-D9CDF00FFAD8.jpeg">
 <link rel="apple-touch-icon" href="./87ACC6AB-CEB8-471A-A84D-D9CDF00FFAD8.jpeg">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('lexinote_theme')==='elegant'?'elegant':'standard'}catch(e){}</script>
+<script>try{var _t=localStorage.getItem('lexinote_theme')==='elegant'?'elegant':'standard';if(localStorage.getItem('regalia_royal_v1')==='1')_t='royal';document.documentElement.dataset.theme=_t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@400;500;700&display=swap" rel="stylesheet">
@@ -23,12 +23,14 @@
   --accent:#5a2d52; --accent-soft:#efe6ee; --primary:#5a2d52; --on-primary:#fbf7fa;
   --ok:#3f6b55; --ok-soft:#e6efe9; --bad:#8f2f3f; --bad-soft:#f5e8ea; --star:#b0935a;
   --r:3px; --font:'Cormorant Garamond','Shippori Mincho',serif; --font-d:'Cormorant Garamond','Shippori Mincho',serif;
-  --term-size:2.15rem; --term-style:italic; --term-weight:600; --track:.03em; --btn-track:.08em;
+  --term-size:1.75rem; --term-style:italic; --term-weight:600; --track:.03em; --btn-track:0;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.65;letter-spacing:var(--track);transition:background .35s,color .35s}
-[data-theme=elegant] body{font-size:16.5px}
+:is([data-theme=elegant],[data-theme=royal]) :is(input.field,.empty){font-size:16.5px;line-height:24.75px}
+/* 日本語ラベルの幅は両モードで揃える（字間・サイズ差による位置ずれを防ぐ） */
+:is([data-theme=elegant],[data-theme=royal]) :is(.tabs button,.switch,select.field){letter-spacing:0}
 button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -39,7 +41,8 @@ button{cursor:pointer}
 .bar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--rule);transition:background .35s,border-color .35s}
 .bar-in{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
 .brand{margin:0;font-family:var(--font-d);font-size:1.2rem;font-weight:600;letter-spacing:var(--track)}
-[data-theme=elegant] .brand{font-size:1.7rem;font-style:italic}
+[data-theme=elegant] .brand,[data-theme=royal] .brand{font-size:1.15rem;font-style:italic;line-height:31.68px;flex:none;width:5.125rem;white-space:nowrap}
+[data-theme=royal] .brand{box-sizing:content-box;padding-right:.9rem;margin-right:-.9rem} /* 幅は固定のまま、はみ出した字にも金の塗りを届かせる */
 .tabs{display:flex;gap:4px;margin-right:auto}
 .tabs button{background:none;border:0;padding:8px 10px;color:var(--sub);border-bottom:2px solid transparent;font-weight:500}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
@@ -82,7 +85,7 @@ main{padding-top:28px;padding-bottom:64px}
 .toolbar select{width:auto}
 .stats{display:flex;gap:36px;padding:0 0 18px;border-bottom:1px solid var(--rule)}
 .stats b{display:block;font-family:var(--font-d);font-size:1.7rem;font-weight:500;line-height:1.2}
-[data-theme=elegant] .stats b{font-size:2.1rem}
+[data-theme=elegant] .stats b,[data-theme=royal] .stats b{font-size:2rem;line-height:32.64px}
 .stats span{font-size:.78rem;color:var(--sub)}
 #word-list-container{margin-top:20px;display:grid;gap:16px}
 .entry{padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);transition:border-color .15s,background .35s}
@@ -108,9 +111,9 @@ main{padding-top:28px;padding-bottom:64px}
 .m{padding:14px;background:var(--soft);border:1px solid var(--line);border-radius:var(--r)}
 .m-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
 .m-n{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--on-primary);font-size:.72rem;font-weight:700}
-[data-theme=elegant] .m-n{font-family:var(--font-d);font-size:.9rem}
+[data-theme=elegant] .m-n,[data-theme=royal] .m-n{font-family:var(--font-d);font-size:.9rem;line-height:1}
 .m-t{font-weight:700;font-size:.95rem}
-[data-theme=elegant] .m-t{font-size:1.1rem}
+[data-theme=elegant] .m-t,[data-theme=royal] .m-t{font-size:1.1rem;line-height:25.08px}
 .pos{font-size:.72rem;padding:0 8px;border:1px solid var(--line);background:var(--surface);color:var(--sub);border-radius:4px;line-height:1.7;letter-spacing:0}
 .bdg{font-size:.66rem;font-weight:600;padding:0 6px;border-radius:4px;line-height:1.7;letter-spacing:0}
 .bdg.ai{background:var(--accent-soft);color:var(--accent)}
@@ -118,7 +121,8 @@ main{padding-top:28px;padding-bottom:64px}
 .exs{display:grid;gap:8px;padding-left:30px}
 .ex{border-left:2px solid var(--ok);padding:2px 0 2px 10px;font-size:.86rem}
 .ex.is-ai{border-left-color:var(--accent)}
-[data-theme=elegant] .ex{font-size:1rem}
+[data-theme=elegant] .ex,[data-theme=royal] .ex{font-size:1rem;line-height:22.704px}
+[data-theme=elegant] .term,[data-theme=royal] .term{line-height:29px}
 .ex .en{margin:0;font-weight:500;display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px}
 .ex .ja{margin:2px 0 0;color:var(--sub)}
 .ai-ex{font-size:.68rem;color:var(--accent);font-weight:500;letter-spacing:0}
@@ -131,7 +135,7 @@ main{padding-top:28px;padding-bottom:64px}
 #view-quiz{max-width:560px;margin:0 auto}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px}
 .panel h2{margin:0 0 4px;font-family:var(--font-d);font-size:1.25rem;font-weight:600}
-[data-theme=elegant] .panel h2{font-size:1.6rem}
+[data-theme=elegant] .panel h2,[data-theme=royal] .panel h2{font-size:1.5rem;line-height:33px}
 .muted{color:var(--sub);font-size:.88rem;margin:0}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0}
 .seg label{cursor:pointer}
@@ -144,7 +148,7 @@ main{padding-top:28px;padding-bottom:64px}
 .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
 .qterm{text-align:center;padding:26px 0 30px;border-bottom:1px solid var(--line)}
 .qterm h3{display:inline;margin:0;font-family:var(--font-d);font-size:2.4rem;font-style:var(--term-style);font-weight:var(--term-weight);line-height:1.2}
-[data-theme=elegant] .qterm h3{font-size:3.2rem}
+[data-theme=elegant] .qterm h3,[data-theme=royal] .qterm h3{font-size:2.8rem;line-height:46.08px}
 .qterm p{margin:0 0 10px;font-size:.82rem;color:var(--sub)}
 .qbody{padding-top:22px;display:grid;gap:14px}
 .grade{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:18px;border-top:1px solid var(--line)}
@@ -160,7 +164,7 @@ dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(24,18,28,.5)}
 .d-head{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--rule)}
 .d-head h3{margin:0;font-family:var(--font-d);font-size:1.1rem;font-weight:600}
-[data-theme=elegant] .d-head h3{font-size:1.4rem}
+[data-theme=elegant] .d-head h3,[data-theme=royal] .d-head h3{font-size:1.3rem;line-height:29.04px}
 .d-body{padding:22px;overflow-y:auto;display:grid;gap:20px}
 .d-foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 22px;border-top:1px solid var(--line);background:var(--soft)}
 .lbl{display:block;font-size:.8rem;color:var(--sub);margin-bottom:6px}
@@ -177,6 +181,119 @@ dialog::backdrop{background:rgba(24,18,28,.5)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(520px,calc(100vw - 32px));padding:11px 16px;background:var(--ink);color:var(--bg);border-radius:var(--r);font-size:.88rem;z-index:100;white-space:pre-wrap}
 @media(max-width:560px){.switch-label{display:none}.stats{gap:24px}.actions{margin-left:0;width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== ROYAL MODE (hidden theme) =====
+   寸法・余白・配置は通常/エレガントと共通。色・光沢・装飾のみで表現し、レイアウトは変えない。 */
+[data-theme=royal]{
+  --bg:#070a14; --surface:#0d1222; --ink:#f4ecd8; --sub:#bcb197; --line:#37344a; --soft:#151b31; --rule:#c9a24b;
+  --accent:#e6c872; --accent-soft:rgba(230,200,114,.13); --primary:#d1ab4f; --on-primary:#17120a;
+  --ok:#86d6a8; --ok-soft:rgba(88,176,128,.16); --bad:#ff9d9d; --bad-soft:rgba(190,60,70,.24); --star:#e6c872;
+  --r:3px; --font:'Cormorant Garamond','Shippori Mincho',serif; --font-d:'Cormorant Garamond','Shippori Mincho',serif;
+  --term-size:1.75rem; --term-style:italic; --term-weight:600; --track:.03em; --btn-track:0;
+  --gold:linear-gradient(100deg,#b88a2e 0%,#f7e5a6 22%,#c9a24b 44%,#fff4cb 56%,#b88a2e 78%,#f7e5a6 100%);
+  color-scheme:dark;
+}
+[data-theme=royal] ::selection{background:rgba(230,200,114,.35);color:#fff}
+[data-theme=royal] ::placeholder{color:rgba(188,177,151,.7)}
+/* 背景：深いネイビー＋金の微光＋菱形の格子（固定・操作は妨げない） */
+[data-theme=royal] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(900px 520px at 50% -8%,rgba(60,78,140,.40),transparent 65%),
+    radial-gradient(700px 480px at 100% 100%,rgba(201,162,75,.11),transparent 60%),
+    radial-gradient(600px 420px at 0% 70%,rgba(40,60,120,.24),transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 0 56 28 28 56 0 28Z' fill='none' stroke='%23c9a24b' stroke-opacity='.07'/%3E%3C/svg%3E")}
+[data-theme=royal] body::after{content:"";position:fixed;top:-30%;left:-60%;width:46%;height:160%;z-index:-1;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,236,170,.045),transparent);animation:royalGlint 16s ease-in-out infinite}
+@keyframes royalGlint{0%,100%{transform:translateX(0) skewX(-18deg)}50%{transform:translateX(280%) skewX(-18deg)}}
+@keyframes royalText{to{background-position:-200% 0}}
+@keyframes royalLine{to{background-position:-200% 0}}
+@keyframes royalSheen{0%,68%{left:-60%}100%{left:130%}}
+@keyframes royalPulse{0%,100%{box-shadow:0 0 0 1px rgba(201,162,75,.45),0 0 10px rgba(230,200,114,.25)}50%{box-shadow:0 0 0 1px rgba(246,222,140,.8),0 0 18px rgba(246,222,140,.5)}}
+
+/* 見出し・数字・ブランド：流れる金属光沢のテキスト（読みやすい明るい金色） */
+[data-theme=royal] :is(.brand,.stats b,.panel h2,.d-head h3,.qterm h3){
+  background:var(--gold) 0 0/200% 100% repeat-x;-webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;animation:royalText 9s linear infinite}
+[data-theme=royal] .term{color:#f9efcf}
+
+/* ヘッダー：ゴールドの罫線が流れる＋ROYALの王冠バッジ */
+[data-theme=royal] .bar{background:linear-gradient(180deg,#0a0f1e,#0d1222);border-bottom-color:rgba(201,162,75,.55);box-shadow:0 6px 24px rgba(0,0,0,.45)}
+[data-theme=royal] .bar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent 0,#fff1bd 25%,transparent 50%,#fff1bd 75%,transparent 100%) 0 0/200% 100% repeat-x;animation:royalLine 7s linear infinite}
+.royal-badge{display:none;position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:2;pointer-events:none;
+  align-items:center;gap:5px;padding:1px 10px 1px 7px;border-radius:99px;background:#0a0f1e;color:#f0d78a;
+  font:600 .6rem/1.7 'Cormorant Garamond','Shippori Mincho',serif;letter-spacing:.28em;white-space:nowrap;animation:royalPulse 4s ease-in-out infinite}
+[data-theme=royal] .royal-badge{display:flex}
+.royal-badge svg{width:15px;height:13px;flex:none}
+
+/* ボタン：金の金属質＋時折走る光 */
+[data-theme=royal] .btn{border-color:rgba(201,162,75,.38)}
+[data-theme=royal] .btn:hover{border-color:var(--accent)}
+[data-theme=royal] .btn.primary{position:relative;overflow:hidden;background:linear-gradient(180deg,#f4dd8f 0%,#dcb65a 46%,#b8902f 54%,#e2c26f 100%);border-color:#f0d889;color:#17120a;
+  text-shadow:0 1px 0 rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 14px rgba(201,162,75,.22)}
+[data-theme=royal] .btn.primary:hover{opacity:1;filter:brightness(1.07)}
+[data-theme=royal] .btn.primary::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:royalSheen 5.5s ease-in-out infinite}
+[data-theme=royal] .btn.good{background:linear-gradient(180deg,#2f9a6a,#1f7450);border-color:#55c394;color:#fff}
+[data-theme=royal] .btn.good:hover{opacity:1;filter:brightness(1.1);background:linear-gradient(180deg,#2f9a6a,#1f7450)}
+[data-theme=royal] .sbtn{border-color:rgba(201,162,75,.18)}
+[data-theme=royal] .sbtn:hover{background:#1d2440}
+[data-theme=royal] .sbtn.ok{border-color:var(--ok)}
+
+/* フォーム・スイッチ */
+[data-theme=royal] .field{border-color:rgba(201,162,75,.3);background:#0a0f1d}
+[data-theme=royal] .field:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(230,200,114,.16)}
+[data-theme=royal] .switch .track::after{background:#f1dfa4}
+[data-theme=royal] .switch .track{background:#2a2c44}
+[data-theme=royal] .switch input:checked+.track{background:#b8902f}
+
+/* フレーム：細い金の二重罫線（絶対配置のため寸法には影響しない） */
+[data-theme=royal] :is(.entry,.panel){position:relative;border-color:rgba(201,162,75,.34);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+[data-theme=royal] :is(.entry,.panel)::before{content:"";position:absolute;inset:4px;border:1px solid rgba(201,162,75,.16);border-radius:1px;pointer-events:none}
+[data-theme=royal] .entry:hover{border-color:var(--accent);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 18px rgba(230,200,114,.12)}
+[data-theme=royal] .panel::after{content:"";position:absolute;top:-6px;left:50%;width:11px;height:11px;margin-left:-5px;pointer-events:none;
+  background:linear-gradient(135deg,#fff1bd,#b88a2e);transform:rotate(45deg);box-shadow:0 0 0 2px var(--surface)}
+[data-theme=royal] .entry-head,[data-theme=royal] .qterm,[data-theme=royal] .grade,[data-theme=royal] .stats{border-color:rgba(201,162,75,.28)}
+[data-theme=royal] .m{background:linear-gradient(180deg,#141a30,#10162a);border-color:rgba(201,162,75,.2)}
+[data-theme=royal] .m-n{background:linear-gradient(145deg,#f8e6a4,#c9a24b 55%,#8f6a1f);color:#17120a;box-shadow:0 0 0 1px rgba(255,241,189,.5),0 2px 6px rgba(0,0,0,.4)}
+[data-theme=royal] .ex{border-left-color:rgba(201,162,75,.75)}
+[data-theme=royal] .ex.is-ai{border-left-color:#8da0e0}
+[data-theme=royal] .ex.is-royal{border-left-color:#e6c872;border-left-width:2px}
+[data-theme=royal] .ai-ex.royal-ex{color:#e6c872;letter-spacing:.12em}
+[data-theme=royal] .progress{background:#232640}
+[data-theme=royal] .progress i{background:var(--gold);background-size:200% 100%}
+[data-theme=royal] .notice{box-shadow:inset 0 0 0 1px rgba(201,162,75,.3)}
+[data-theme=royal] .tag{box-shadow:inset 0 0 0 1px rgba(201,162,75,.35)}
+[data-theme=royal] .toast{background:#1a2038;color:var(--ink);border:1px solid rgba(201,162,75,.55)}
+
+/* ダイアログ */
+[data-theme=royal] dialog{border-color:rgba(201,162,75,.55);box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 0 1px rgba(201,162,75,.12);background:linear-gradient(180deg,#10162a,#0d1222)}
+[data-theme=royal] dialog::backdrop{background:rgba(3,5,12,.74)}
+[data-theme=royal] .d-head{background:linear-gradient(180deg,#171e38,#10162a)}
+[data-theme=royal] .d-foot{background:#0a0f1d}
+
+/* 切り替え演出（発動：金の光が走り王冠が現れる／解除：象牙色の光に溶けて戻る） */
+.royal-fx{position:fixed;inset:0;z-index:10000;pointer-events:none;display:none;overflow:hidden;letter-spacing:.04em}
+.royal-fx.run{display:block}
+.rf-veil{position:absolute;inset:0;opacity:0}
+.royal-fx.in .rf-veil{background:radial-gradient(ellipse at 50% 45%,#3a2d0d 0%,#0b1022 58%,#04060e 100%)}
+.royal-fx.out .rf-veil{background:radial-gradient(ellipse at 50% 45%,#fffaf0 0%,#f1e5c4 60%,#e2cf9c 100%)}
+.rf-beam{position:absolute;top:-25%;bottom:-25%;left:-50%;width:34%;opacity:0;transform:skewX(-18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,236,170,.65),rgba(255,255,255,.85),rgba(255,236,170,.65),transparent)}
+.royal-fx.out .rf-beam{background:linear-gradient(90deg,transparent,rgba(214,170,70,.45),rgba(255,255,255,.8),rgba(214,170,70,.45),transparent)}
+.rf-core{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;text-align:center;padding:0 24px}
+.rf-core svg{width:clamp(88px,24vmin,150px);height:auto;filter:drop-shadow(0 0 18px rgba(246,222,140,.65))}
+.rf-title{margin:0;font:600 clamp(1.5rem,6.4vmin,2.4rem)/1.2 'Cormorant Garamond','Shippori Mincho',Georgia,serif;letter-spacing:.42em;padding-left:.42em;color:#f6e3a1;text-shadow:0 0 22px rgba(246,222,140,.55)}
+.rf-sub{margin:0;font:500 clamp(.95rem,3.4vmin,1.2rem)/1.5 'Cormorant Garamond','Shippori Mincho',Georgia,serif;font-style:italic;letter-spacing:.12em;color:#d9c48a}
+.royal-fx.out .rf-core svg{filter:drop-shadow(0 1px 2px rgba(90,60,10,.65))}
+.royal-fx.out .rf-title{color:#7a5a14;text-shadow:none}
+.royal-fx.out .rf-sub{color:#6b5a30}
+.royal-fx.run .rf-veil{animation:rfVeil 1900ms ease both}
+.royal-fx.run .rf-beam{animation:rfBeam 1500ms .12s cubic-bezier(.4,0,.2,1) both}
+.royal-fx.run .rf-core{animation:rfCore 1900ms ease both}
+@keyframes rfVeil{0%{opacity:0}28%{opacity:1}62%{opacity:1}100%{opacity:0}}
+@keyframes rfBeam{0%{left:-50%;opacity:0}12%{opacity:1}100%{left:125%;opacity:1}}
+@keyframes rfCore{0%{opacity:0;transform:scale(.88) translateY(10px)}30%{opacity:1;transform:none}62%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.04)}}
 </style>
 <style id="opening-css">
 /* ===== Opening sequence (independent of app styles) ===== */
@@ -260,6 +377,21 @@ html.op-lock,html.op-lock body{overflow:hidden!important}
 </script>
 
 
+<!-- ROYAL assets (hidden feature) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="rg-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1bd"/><stop offset=".45" stop-color="#e0bb5f"/><stop offset=".55" stop-color="#b8902f"/><stop offset="1" stop-color="#f0d27c"/></linearGradient>
+  <symbol id="rg-crown" viewBox="0 0 64 56">
+    <path d="M6 46 3.5 19 17 29 32 10 47 29 60.5 19 58 46Z" fill="url(#rg-gold)"/>
+    <rect x="5.5" y="47.5" width="53" height="6" rx="1.5" fill="url(#rg-gold)"/>
+    <circle cx="3.5" cy="16.5" r="3" fill="url(#rg-gold)"/><circle cx="32" cy="6.5" r="3.4" fill="url(#rg-gold)"/><circle cx="60.5" cy="16.5" r="3" fill="url(#rg-gold)"/>
+    <circle cx="20" cy="50.5" r="1.4" fill="#0b0f1c" opacity=".55"/><circle cx="32" cy="50.5" r="1.4" fill="#0b0f1c" opacity=".55"/><circle cx="44" cy="50.5" r="1.4" fill="#0b0f1c" opacity=".55"/>
+    <path d="M32 14 32 40M22 32 32 22 42 32 32 42Z" fill="none" stroke="#0b0f1c" stroke-opacity=".28" stroke-width="1"/>
+  </symbol></defs></svg>
+<div id="royal-fx" class="royal-fx" aria-hidden="true">
+  <div class="rf-veil"></div><div class="rf-beam"></div>
+  <div class="rf-core"><svg viewBox="0 0 64 56"><use href="#rg-crown"/></svg><p class="rf-title" id="rf-title">ROYAL MODE</p><p class="rf-sub" id="rf-sub"></p></div>
+</div>
+
 <header class="bar">
   <div class="wrap bar-in">
     <h1 class="brand">REGALIA</h1>
@@ -278,6 +410,7 @@ html.op-lock,html.op-lock body{overflow:hidden!important}
       </button>
     </div>
   </div>
+  <div class="royal-badge" aria-hidden="true"><svg viewBox="0 0 64 56"><use href="#rg-crown"/></svg><span>ROYAL</span></div>
 </header>
 
 <main class="wrap">
@@ -450,7 +583,183 @@ function applyTheme(t) {
   $('elegant-toggle').checked = t === 'elegant';
   localStorage.setItem(THEME_KEY, t);
 }
-$('elegant-toggle').addEventListener('change', e => applyTheme(e.target.checked ? 'elegant' : 'standard'));
+$('elegant-toggle').addEventListener('change', e => { if (!royalActive) applyTheme(e.target.checked ? 'elegant' : 'standard'); });
+
+// --- ROYAL MODE（隠し機能）---
+// 状態は専用キーに保存（既存キーは変更しない）。ROYAL中も THEME_KEY には「直前のモード」を残すので、
+// 解除時はフラグを外して THEME_KEY のモードへ戻すだけでよい。
+const ROYAL_KEY = 'regalia_royal_v1';
+const ROYAL_EX_KEY = 'regalia_royal_examples_v1'; // ROYAL用例文のキャッシュ（単語データとは別管理）
+const ROYAL_TAPS = 10;         // 発動／解除に必要な連続タップ数
+const ROYAL_GAP_MS = 1000;     // タップ間隔の上限。超えたらカウントを必ず0に戻す
+const ROYAL_WINDOW_MS = 5000;  // 1回目から10回目までを完了すべき上限時間（超えたら0に戻す）
+let royalActive = document.documentElement.dataset.theme === 'royal';
+const baseTheme = () => localStorage.getItem(THEME_KEY) === 'elegant' ? 'elegant' : 'standard';
+const syncToggle = () => { $('elegant-toggle').checked = royalActive || document.documentElement.dataset.theme === 'elegant'; };
+
+const royalTap = { n: 0, first: 0, last: 0, mode: 'standard', timer: null };
+function royalTapReset() { royalTap.n = 0; clearTimeout(royalTap.timer); royalTap.timer = null; }
+// タップを1回数える。10回目に達したら「タップ列を始めた時点のモード」を返し（カウントは0に戻す）、未達なら null。
+function royalTapCount() {
+  const now = performance.now();
+  if (royalTap.n > 0 && (now - royalTap.last > ROYAL_GAP_MS || now - royalTap.first > ROYAL_WINDOW_MS)) royalTapReset();
+  if (royalTap.n === 0) { royalTap.first = now; royalTap.mode = baseTheme(); }
+  royalTap.n++; royalTap.last = now;
+  clearTimeout(royalTap.timer);
+  if (royalTap.n >= ROYAL_TAPS) { const m = royalTap.mode; royalTapReset(); return m; }
+  royalTap.timer = setTimeout(royalTapReset, ROYAL_GAP_MS);
+  return null;
+}
+$('elegant-toggle').addEventListener('click', e => {
+  const startMode = royalTapCount();
+  if (startMode) {            // 10回目：通常の切り替えは行わず、ROYAL MODEを発動／解除
+    e.preventDefault();
+    if (royalActive) exitRoyal(); else enterRoyal(startMode);
+    setTimeout(syncToggle, 0);
+  } else if (royalActive) {   // ROYAL中の1〜9回目：モードは変えない（数えるだけ）
+    e.preventDefault();
+    setTimeout(syncToggle, 0);
+  }                           // それ以外：従来どおり change イベントで通常切り替え
+});
+
+const royalFx = { t1: null, t2: null, pending: null };
+function playRoyalFx(entering, apply) {
+  const fx = $('royal-fx');
+  if (royalFx.pending) { clearTimeout(royalFx.t1); const f = royalFx.pending; royalFx.pending = null; f(); }
+  clearTimeout(royalFx.t2);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(); return; }
+  $('rf-title').textContent = entering ? 'ROYAL MODE' : 'FAREWELL';
+  $('rf-sub').textContent = entering ? '— Welcome to the royal court —' : '— Until we meet again —';
+  fx.className = 'royal-fx ' + (entering ? 'in' : 'out');
+  void fx.offsetWidth;                       // アニメーションを先頭から再生
+  fx.classList.add('run');
+  royalFx.pending = apply;                   // 光が画面を覆い切った時点で実際のテーマを入れ替える
+  royalFx.t1 = setTimeout(() => { const f = royalFx.pending; royalFx.pending = null; if (f) f(); }, 560);
+  royalFx.t2 = setTimeout(() => { fx.className = 'royal-fx'; }, 1950);
+}
+function enterRoyal(startMode) {
+  royalActive = true;
+  royalGen.failed.clear(); royalGen.halted = false; royalGen.toasted = false;
+  try { localStorage.setItem(THEME_KEY, startMode); localStorage.setItem(ROYAL_KEY, '1'); } catch {}
+  playRoyalFx(true, () => {
+    document.documentElement.dataset.theme = 'royal';
+    syncToggle(); royalRefresh();
+  });
+  setTimeout(() => { if (royalActive && !getApiKey().trim() && words.some(w => !royalComplete(w)) && !royalGen.toasted) { royalGen.toasted = true; toast('ROYAL例文の生成にはGemini APIキーが必要です（設定から入力）。\nそれまでは登録済みの例文を表示します。'); } }, 2200);
+}
+function exitRoyal() {
+  royalActive = false; royalGen.queue.length = 0;
+  try { localStorage.removeItem(ROYAL_KEY); } catch {}
+  playRoyalFx(false, () => {
+    applyTheme(baseTheme());
+    royalRefresh();
+  });
+}
+function royalRefresh() {
+  renderWordList();
+  if (!$('quiz-answer-area').classList.contains('hidden') && quizQueue[quizIndex]) $('quiz-meanings-list').innerHTML = meaningsHtml(quizQueue[quizIndex]);
+}
+
+// --- ROYAL 例文 ---
+// 表示時だけ差し替える。登録データ（words）には一切書き込まない。
+const ROYAL_BUILTIN = {
+  'take off': {
+    '（飛行機が）離陸する': [{ en: 'Scarcely had the morning mist lifted from the meadow when the great aircraft took off, bearing the Queen’s letter across the sea.', ja: '朝霧が牧草地から晴れるか晴れないかのうちに、大きな飛行機は離陸し、女王の書簡を携えて海を越えていった。' }],
+    '（服・靴などを）脱ぐ': [{ en: 'Ere he approached the throne, the weary knight took off his helmet and bowed his head in reverence.', ja: '玉座に近づく前に、疲れ果てた騎士は兜を脱ぎ、敬意を込めて頭を垂れた。' }],
+    '（事業・製品などが）急に軌道に乗る': [{ en: 'No sooner had the king lent his patronage to the humble trading house than the enterprise took off, and its fame spread across the whole realm.', ja: '王がその小さな商会に後援を与えるやいなや、事業は急速に軌道に乗り、その名声は国中に広まった。' }]
+  }
+};
+function loadRoyalEx() { try { const o = JSON.parse(localStorage.getItem(ROYAL_EX_KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; } }
+let royalEx = loadRoyalEx();
+const saveRoyalEx = () => { try { localStorage.setItem(ROYAL_EX_KEY, JSON.stringify(royalEx)); } catch {} };
+const royalSig = w => [w.term, ...w.meanings.map(m => (m.pos || '') + '|' + (m.meaning || ''))].join('\u0001');
+function getRoyalExamples(w, i) {
+  const m = w.meanings[i];
+  const b = ROYAL_BUILTIN[(w.term || '').trim().toLowerCase()]?.[m.meaning];
+  if (b) return b;
+  const c = royalEx[w.id];
+  if (c && c.sig === royalSig(w) && Array.isArray(c.items?.[i]) && c.items[i].length) return c.items[i];
+  return null;
+}
+const royalComplete = w => w.meanings.length === 0 || w.meanings.every((m, i) => getRoyalExamples(w, i));
+
+async function callGeminiRoyal(w) {
+  const apiKey = getApiKey().trim();
+  if (!apiKey) throw new Error('Gemini APIキーが未設定です。');
+  const list = w.meanings.map((m, i) => ({ index: i, pos: m.pos || '', meaning: m.meaning || '' }));
+  const prompt = `あなたは英語教育の専門家で、慶應義塾大学など難関大学の入試英語に精通しています。
+対象の英単語・英熟語: "${w.term}"
+意味リスト（index付き）:
+${JSON.stringify(list, null, 2)}
+
+各意味について、古風で格調高い英語の例文を1つずつ作成し、JSONのみを出力してください（説明文・Markdownのコードブロックは不要）。
+
+【最重要：学習面での正確性】
+1. 対象語句 "${w.term}" が、その index の意味・品詞で、現代英語として自然かつ文法的に正しく使われていること。活用・語形変化も正確にすること（例: take off → took off）。語句は文中でそのまま認識できる形で用いる。
+2. 世界観より英語としての自然さ・正確さを必ず優先する。不自然な表現や誤用になりかねない表現は使わない。
+3. thou / thee / thy / -eth / -est など古い人称・活用は使わない（現代の学習者の誤学習を避けるため）。古風さは、語順（倒置・副詞句の前置）、No sooner ... than / Scarcely ... when / 仮定法 / 分詞構文 / 関係詞節 / lest など、現代の入試でも通用する格式ある構文と格調高い語彙で表す。ere / whilst のような軽い古語は1文に1つまで。
+4. 世界観は古典文学や英国の格式ある文章を思わせる、王族・宮殿・騎士・歴史・名誉・運命・誓いなど。ただし王室語を並べるのではなく、文体そのものを気品ある古典調にする。
+5. 各例文は1文、15〜28語。対象語句以外の語彙は難関大入試の標準的な範囲にとどめ、学習者が構文を理解できること。
+6. 既存の文学作品の文章や名言を引用せず、完全にオリジナルの文にする。
+7. 和訳(ja)は正確で自然な日本語にし、対象語句の意味が訳に正しく反映されていること。
+
+【出力JSONスキーマ】
+{ "items": [ { "index": 0, "en": "英語の例文", "ja": "日本語訳" } ] }
+意味リストの全ての index について1件ずつ出力してください。`;
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
+  });
+  if (!res.ok) {
+    let detail = ''; try { detail = (await res.json()).error?.message || ''; } catch {}
+    throw new Error(`APIエラー (${res.status})\n${res.status === 429 ? '無料枠の上限に達した可能性があります。\n' : ''}${detail.slice(0, 120)}`);
+  }
+  const data = await res.json();
+  const raw = (data?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+  let parsed;
+  try { parsed = JSON.parse(raw.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, '')); } catch { throw new Error('AIの応答を読み取れませんでした。'); }
+  const out = w.meanings.map(() => null);
+  (Array.isArray(parsed?.items) ? parsed.items : []).forEach(it => {
+    const i = Number(it?.index);
+    if (Number.isInteger(i) && i >= 0 && i < out.length && typeof it.en === 'string' && typeof it.ja === 'string' && it.en.trim() && it.ja.trim() && it.en.length < 400)
+      out[i] = [{ en: it.en.trim(), ja: it.ja.trim() }];
+  });
+  if (out.every(x => !x)) throw new Error('AIの応答形式が不正です。');
+  return out;
+}
+
+const royalGen = { queue: [], running: false, failed: new Set(), halted: false, toasted: false };
+function royalEnsure(ws, front) {
+  if (!royalActive || royalGen.halted || !getApiKey().trim()) return;
+  for (const w of ws) {
+    if (!w || royalGen.failed.has(w.id) || royalGen.queue.includes(w.id) || royalComplete(w)) continue;
+    if (front) royalGen.queue.unshift(w.id); else royalGen.queue.push(w.id);
+  }
+  royalPump();
+}
+async function royalPump() {
+  if (royalGen.running) return;
+  royalGen.running = true;
+  try {
+    while (royalGen.queue.length && royalActive && !royalGen.halted) {
+      const id = royalGen.queue.shift();
+      const w = words.find(x => x.id === id);
+      if (!w || royalComplete(w)) continue;
+      const sig = royalSig(w);
+      try {
+        const items = await callGeminiRoyal(w);
+        royalEx[w.id] = { sig, items }; saveRoyalEx();
+        if (royalActive) royalRefresh();
+      } catch (e) {
+        royalGen.failed.add(id);
+        if (/APIエラー/.test(e.message)) royalGen.halted = true;
+        if (!royalGen.toasted) { royalGen.toasted = true; toast('ROYAL例文を生成できませんでした。登録済みの例文を表示します。\n' + e.message); }
+      }
+      await new Promise(r => setTimeout(r, 700));
+    }
+  } finally { royalGen.running = false; }
+}
 
 // --- SPEECH ---
 function speakText(text) {
@@ -477,7 +786,10 @@ function switchTab(tab) {
 
 // --- RENDER ---
 function meaningsHtml(w) {
-  return w.meanings.map((m, i) => `
+  return w.meanings.map((m, i) => {
+    const rx = royalActive ? getRoyalExamples(w, i) : null;
+    const exs = rx ? rx.map(e => ({ en: e.en, ja: e.ja, isAi: false, royal: true })) : (m.examples || []);
+    return `
     <div class="m">
       <div class="m-h">
         <span class="m-n">${i + 1}</span>
@@ -485,12 +797,13 @@ function meaningsHtml(w) {
         <span class="m-t">${escapeHtml(m.meaning)}</span>
         ${m.isAiMeaning ? '<span class="bdg ai">AI訳</span>' : '<span class="bdg man">手動</span>'}
       </div>
-      ${(m.examples || []).length ? `<div class="exs">${m.examples.map(ex => `
-        <div class="ex ${ex.isAi ? 'is-ai' : ''}">
-          <p class="en">${escapeHtml(ex.en)}<button class="spk" data-speak="${escapeAttr(ex.en)}" aria-label="例文を聞く" style="width:22px;height:22px">${SPK}</button>${ex.isAi ? '<span class="ai-ex">[AI例文]</span>' : ''}</p>
+      ${exs.length ? `<div class="exs">${exs.map(ex => `
+        <div class="ex ${ex.royal ? 'is-royal' : ex.isAi ? 'is-ai' : ''}">
+          <p class="en">${escapeHtml(ex.en)}<button class="spk" data-speak="${escapeAttr(ex.en)}" aria-label="例文を聞く" style="width:22px;height:22px">${SPK}</button>${ex.royal ? '<span class="ai-ex royal-ex">[ROYAL]</span>' : ex.isAi ? '<span class="ai-ex">[AI例文]</span>' : ''}</p>
           <p class="ja">${escapeHtml(ex.ja)}</p>
         </div>`).join('')}</div>` : ''}
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 
 function renderWordList() {
@@ -530,6 +843,7 @@ function renderWordList() {
       </div>
       <div class="meanings">${meaningsHtml(w)}</div>
     </article>`).join('');
+  if (royalActive) royalEnsure(list.slice(0, 12));
 }
 
 function toggleMastered(id) { const w = words.find(x => x.id === id); if (w) { w.mastered = !w.mastered; saveWords(); renderWordList(); } }
@@ -768,6 +1082,7 @@ function revealQuizAnswer() {
   $('quiz-meanings-list').innerHTML = meaningsHtml(quizQueue[quizIndex]);
   $('quiz-reveal-area').classList.add('hidden');
   $('quiz-answer-area').classList.remove('hidden');
+  if (royalActive) royalEnsure([quizQueue[quizIndex]], true);
 }
 
 function answerQuiz(remembered) {
@@ -860,7 +1175,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 window.addEventListener('focus', () => checkUpdate());
 
 // --- INIT ---
-$('elegant-toggle').checked = document.documentElement.dataset.theme === 'elegant';
+syncToggle();
 updateApiStatusUI();
 renderWordList();
 checkUpdate();
