@@ -1,14 +1,11 @@
 <!DOCTYPE html>
 <html lang="ja" data-theme="standard">
 <head>
-  <!-- アプリアイコン -->
-<link rel="icon" type="image/jpeg" href="./87ACC6AB-CEB8-471A-A84D-D9CDF00FFAD8.jpeg">
-
-<!-- iPhone ホーム画面用アイコン -->
-<link rel="apple-touch-icon" href="./87ACC6AB-CEB8-471A-A84D-D9CDF00FFAD8.jpeg">
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>LexiNote - 英単語・英熟語ノート</title>
+<title>REGALIA</title>
+<link rel="icon" type="image/jpeg" href="./87ACC6AB-CEB8-471A-A84D-D9CDF00FFAD8.jpeg">
+<link rel="apple-touch-icon" href="./87ACC6AB-CEB8-471A-A84D-D9CDF00FFAD8.jpeg">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('lexinote_theme')==='elegant'?'elegant':'standard'}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -186,7 +183,7 @@ dialog::backdrop{background:rgba(24,18,28,.5)}
 
 <header class="bar">
   <div class="wrap bar-in">
-    <h1 class="brand">LexiNote</h1>
+    <h1 class="brand">REGALIA</h1>
     <nav class="tabs">
       <button id="tab-list" class="on" onclick="switchTab('list')">単語帳</button>
       <button id="tab-quiz" onclick="switchTab('quiz')">一問一答</button>
@@ -728,7 +725,7 @@ function exportData() {
   const blob = new Blob([JSON.stringify(words, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `lexinote-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `regalia-backup-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
 }
