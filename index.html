@@ -82,8 +82,10 @@ main{padding-top:28px;padding-bottom:64px}
 .stats b{display:block;font-family:var(--font-d);font-size:1.7rem;font-weight:500;line-height:1.2}
 [data-theme=elegant] .stats b{font-size:2.1rem}
 .stats span{font-size:.78rem;color:var(--sub)}
-.entry{padding:24px 0;border-bottom:1px solid var(--line)}
-.entry-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+#word-list-container{margin-top:20px;display:grid;gap:16px}
+.entry{padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);transition:border-color .15s,background .35s}
+.entry:hover{border-color:var(--accent)}
+.entry-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .star{background:none;border:0;padding:0 2px;font-size:1.15rem;line-height:1;color:var(--line)}
 .star.on{color:var(--star)}
 .term{margin:0;font-family:var(--font-d);font-size:var(--term-size);font-style:var(--term-style);font-weight:var(--term-weight);line-height:1.25}
@@ -91,26 +93,34 @@ main{padding-top:28px;padding-bottom:64px}
 .spk:hover{color:var(--accent);background:var(--accent-soft)}
 .spk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tag{font-size:.74rem;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
-.actions{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+.actions{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sbtn{border:1px solid transparent;border-radius:var(--r);padding:4px 10px;font-size:.78rem;font-weight:500;background:var(--soft);color:var(--ink);letter-spacing:var(--btn-track)}
+.sbtn:hover{background:var(--line)}
+.sbtn.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.sbtn.ai-btn{background:var(--accent-soft);color:var(--accent)}
+.sbtn.del{background:none;color:var(--sub)}
+.sbtn.del:hover{color:var(--bad);background:var(--bad-soft)}
 .chip{border:1px solid var(--line);background:none;border-radius:99px;padding:2px 11px;font-size:.78rem;color:var(--sub)}
 .chip.on{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
-.meanings{margin-top:16px;display:grid}
-.m{display:grid;grid-template-columns:28px 1fr;column-gap:6px;padding:16px 0}
-.m+.m{border-top:1px dashed var(--line)}
-.m:first-child{padding-top:4px}
-.m:last-child{padding-bottom:0}
-.m-n{display:grid;place-items:center;width:22px;height:22px;margin-top:3px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-family:var(--font-d);font-size:.78rem;font-weight:600}
-[data-theme=elegant] .m-n{background:none;border:1px solid var(--rule);color:var(--rule);font-size:.95rem}
-.m-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:1.05rem;font-weight:600;line-height:1.5}
-[data-theme=elegant] .m-t{font-size:1.2rem;font-weight:700}
-.pos{font-size:.72rem;color:var(--sub);background:var(--soft);padding:0 8px;border-radius:99px;font-weight:400;line-height:1.7;letter-spacing:0}
-.ai{font-size:.66rem;color:var(--accent);border:1px solid currentColor;border-radius:3px;padding:0 4px;font-weight:500;line-height:1.5;letter-spacing:0}
-.exs{margin-top:10px;display:grid;gap:12px}
-.ex{padding:1px 0 1px 14px;border-left:2px solid var(--line)}
+.meanings{margin-top:14px;display:grid;gap:14px}
+.m{padding:14px;background:var(--soft);border:1px solid var(--line);border-radius:var(--r)}
+.m-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.m-n{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--on-primary);font-size:.72rem;font-weight:700}
+[data-theme=elegant] .m-n{font-family:var(--font-d);font-size:.9rem}
+.m-t{font-weight:700;font-size:.95rem}
+[data-theme=elegant] .m-t{font-size:1.1rem}
+.pos{font-size:.72rem;padding:0 8px;border:1px solid var(--line);background:var(--surface);color:var(--sub);border-radius:4px;line-height:1.7;letter-spacing:0}
+.bdg{font-size:.66rem;font-weight:600;padding:0 6px;border-radius:4px;line-height:1.7;letter-spacing:0}
+.bdg.ai{background:var(--accent-soft);color:var(--accent)}
+.bdg.man{background:var(--ok-soft);color:var(--ok)}
+.exs{display:grid;gap:8px;padding-left:30px}
+.ex{border-left:2px solid var(--ok);padding:2px 0 2px 10px;font-size:.86rem}
 .ex.is-ai{border-left-color:var(--accent)}
-.ex .en{margin:0;font-size:.96rem;line-height:1.6}
-[data-theme=elegant] .ex .en{font-size:1.1rem}
-.ex .ja{margin:2px 0 0;color:var(--sub);font-size:.84rem;line-height:1.6}
+[data-theme=elegant] .ex{font-size:1rem}
+.ex .en{margin:0;font-weight:500;display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px}
+.ex .ja{margin:2px 0 0;color:var(--sub)}
+.ai-ex{font-size:.68rem;color:var(--accent);font-weight:500;letter-spacing:0}
+#quiz-meanings-list .bdg,#quiz-meanings-list .ai-ex{display:none}
 #meanings-editor-container{counter-reset:mb}
 .mb-title::before{counter-increment:mb;content:"意味 " counter(mb)}
 .empty{padding:56px 0;text-align:center;color:var(--sub)}
@@ -388,15 +398,17 @@ function switchTab(tab) {
 function meaningsHtml(w) {
   return w.meanings.map((m, i) => `
     <div class="m">
-      <span class="m-n">${i + 1}</span>
-      <div>
-        <div class="m-t">${m.pos ? `<span class="pos">${escapeHtml(m.pos)}</span>` : ''}<span>${escapeHtml(m.meaning)}</span>${m.isAiMeaning ? '<span class="ai">AI</span>' : ''}</div>
-        ${(m.examples || []).length ? `<div class="exs">${m.examples.map(ex => `
-          <div class="ex ${ex.isAi ? 'is-ai' : ''}">
-            <p class="en">${escapeHtml(ex.en)} <button class="spk" data-speak="${escapeAttr(ex.en)}" aria-label="例文を聞く" style="width:22px;height:22px;vertical-align:middle">${SPK}</button>${ex.isAi ? ' <span class="ai">AI</span>' : ''}</p>
-            <p class="ja">${escapeHtml(ex.ja)}</p>
-          </div>`).join('')}</div>` : ''}
+      <div class="m-h">
+        <span class="m-n">${i + 1}</span>
+        ${m.pos ? `<span class="pos">${escapeHtml(m.pos)}</span>` : ''}
+        <span class="m-t">${escapeHtml(m.meaning)}</span>
+        ${m.isAiMeaning ? '<span class="bdg ai">AI訳</span>' : '<span class="bdg man">手動</span>'}
       </div>
+      ${(m.examples || []).length ? `<div class="exs">${m.examples.map(ex => `
+        <div class="ex ${ex.isAi ? 'is-ai' : ''}">
+          <p class="en">${escapeHtml(ex.en)}<button class="spk" data-speak="${escapeAttr(ex.en)}" aria-label="例文を聞く" style="width:22px;height:22px">${SPK}</button>${ex.isAi ? '<span class="ai-ex">[AI例文]</span>' : ''}</p>
+          <p class="ja">${escapeHtml(ex.ja)}</p>
+        </div>`).join('')}</div>` : ''}
     </div>`).join('');
 }
 
@@ -429,10 +441,10 @@ function renderWordList() {
         <button class="spk" data-speak="${escapeAttr(w.term)}" aria-label="発音を聞く">${SPK}</button>
         ${w.meanings.length > 1 ? `<span class="tag">多義語 ${w.meanings.length}</span>` : ''}
         <div class="actions">
-          <button class="chip ${w.mastered ? 'on' : ''}" onclick="toggleMastered('${w.id}')">${w.mastered ? '習得済み' : '未習得'}</button>
-          <button id="ai-card-btn-${w.id}" class="link accent" onclick="complementExistingWord('${w.id}')" title="不足している意味・例文をAIで補う">AIで補完</button>
-          <button class="link" onclick="openWordModal('${w.id}')">編集</button>
-          <button class="link danger" onclick="deleteWord('${w.id}')">削除</button>
+          <button class="sbtn ${w.mastered ? 'ok' : ''}" onclick="toggleMastered('${w.id}')">${w.mastered ? '✓ 習得済み' : '未習得'}</button>
+          <button id="ai-card-btn-${w.id}" class="sbtn ai-btn" onclick="complementExistingWord('${w.id}')" title="不足している意味・例文をAIで補う">AI補完</button>
+          <button class="sbtn" onclick="openWordModal('${w.id}')">編集 / 例文追加</button>
+          <button class="sbtn del" onclick="deleteWord('${w.id}')" title="削除">削除</button>
         </div>
       </div>
       <div class="meanings">${meaningsHtml(w)}</div>
