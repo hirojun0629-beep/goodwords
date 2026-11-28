@@ -178,8 +178,87 @@ dialog::backdrop{background:rgba(24,18,28,.5)}
 @media(max-width:560px){.switch-label{display:none}.stats{gap:24px}.actions{margin-left:0;width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<style id="opening-css">
+/* ===== Opening sequence (independent of app styles) ===== */
+#opening{position:fixed;inset:0;z-index:9999;background:#efe6d5;display:flex;align-items:center;justify-content:center;
+  opacity:1;transition:opacity 1s ease;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+#opening.out{opacity:0;pointer-events:none}
+#opening .op-scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:0 24px;text-align:center;opacity:0;transition:opacity 1.2s ease}
+#opening .op-scene.show{opacity:1}
+#opening .op-scene.leave{transition-duration:.8s}
+#opening .op-crown{width:clamp(96px,26vmin,190px);height:auto;display:block;transform:translateY(8px);transition:transform 1.6s cubic-bezier(.22,.61,.36,1);
+  -webkit-user-drag:none;pointer-events:none}
+#opening .op-scene.show .op-crown{transform:none}
+#opening .op-name{margin:clamp(14px,3.2vmin,26px) 0 0;padding-left:.5em;font-family:'Cormorant Garamond','Shippori Mincho',Georgia,'Times New Roman',serif;
+  font-weight:500;font-size:clamp(1.7rem,7vmin,2.7rem);letter-spacing:.5em;line-height:1.2;color:#2b2419;text-transform:uppercase}
+#opening .op-credit{margin:0;padding-left:.22em;font-family:'Cormorant Garamond','Shippori Mincho',Georgia,'Times New Roman',serif;
+  font-weight:500;font-size:clamp(1.05rem,4.2vmin,1.6rem);letter-spacing:.22em;line-height:1.5;color:#4a3f30}
+#opening .op-credit b{font-weight:600;color:#2b2419}
+html.op-lock,html.op-lock body{overflow:hidden!important}
+@media(prefers-reduced-motion:reduce){#opening,#opening .op-scene,#opening .op-crown{transition:opacity 1s ease!important}}
+</style>
 </head>
 <body>
+<!-- Opening sequence -->
+<div id="opening" role="presentation" aria-hidden="true">
+  <div class="op-scene" id="opScene1">
+    <img class="op-crown" src="./crown.webp" alt="" draggable="false">
+    <p class="op-name">Regalia</p>
+  </div>
+  <div class="op-scene" id="opScene2">
+    <p class="op-credit">Developed by <b>BrainDrain</b></p>
+  </div>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, ov=document.getElementById('opening');
+  if(!ov) return;
+  root.classList.add('op-lock');
+  var s1=document.getElementById('opScene1'), s2=document.getElementById('opScene2');
+  var done=false, started=false;
+
+  /* block interaction with the app underneath (focus / keyboard) until the opening ends */
+  var locked=[];
+  function lock(){
+    Array.prototype.forEach.call(document.body.children,function(el){
+      if(el!==ov && el.tagName!=='SCRIPT' && !el.hasAttribute('inert')){el.setAttribute('inert','');locked.push(el);}
+    });
+  }
+  function unlock(){locked.forEach(function(el){el.removeAttribute('inert');});locked=[];}
+  document.addEventListener('DOMContentLoaded',lock);
+  if(document.readyState!=='loading') lock();
+
+  function finish(){
+    if(done) return; done=true;
+    unlock();
+    root.classList.remove('op-lock');
+    if(ov.parentNode) ov.parentNode.removeChild(ov);
+  }
+
+  function run(){
+    if(started) return; started=true;
+    var T_IN=1200, HOLD1=1100, T_OUT=800, GAP=250, HOLD2=1400, T_END=1000;
+    requestAnimationFrame(function(){requestAnimationFrame(function(){ s1.classList.add('show'); });});
+    setTimeout(function(){ s1.classList.add('leave'); s1.classList.remove('show'); }, T_IN+HOLD1);
+    setTimeout(function(){ s2.classList.add('show'); }, T_IN+HOLD1+T_OUT+GAP);
+    setTimeout(function(){ s2.classList.add('leave'); ov.classList.add('out'); }, T_IN+HOLD1+T_OUT+GAP+T_IN+HOLD2);
+    setTimeout(function(){ unlock(); }, T_IN+HOLD1+T_OUT+GAP+T_IN+HOLD2+300);
+    setTimeout(finish, T_IN+HOLD1+T_OUT+GAP+T_IN+HOLD2+T_END+100);
+  }
+
+  /* wait briefly for the crown image and the serif font so the fade-in is clean */
+  var img=ov.querySelector('.op-crown');
+  var imgReady=new Promise(function(res){
+    if(img.complete) return res();
+    img.addEventListener('load',res); img.addEventListener('error',res);
+  });
+  var fontReady=(document.fonts&&document.fonts.load)?document.fonts.load('500 1em "Cormorant Garamond"').catch(function(){}):Promise.resolve();
+  Promise.all([imgReady,fontReady]).then(run);
+  setTimeout(run,1500); /* never wait longer than this */
+})();
+</script>
+
 
 <header class="bar">
   <div class="wrap bar-in">
