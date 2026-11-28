@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="standard">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LexiNote - 英単語・英熟語ノート</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('lexinote_theme')==='elegant'?'elegant':'standard'}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fafaf9; --surface:#fff; --ink:#17171a; --sub:#6e6e76; --line:#e8e8e5; --soft:#f3f3f1; --rule:#e8e8e5;
+  --accent:#2f5bea; --accent-soft:#eaeffd; --primary:#17171a; --on-primary:#fff;
+  --ok:#16794c; --ok-soft:#e5f3ec; --bad:#b42318; --bad-soft:#fdecea; --star:#e3a008;
+  --r:10px; --font:'Inter','Noto Sans JP',system-ui,sans-serif; --font-d:var(--font);
+  --term-size:1.45rem; --term-style:normal; --term-weight:600; --track:0; --btn-track:0;
+}
+[data-theme=elegant]{
+  --bg:#f4f2f5; --surface:#fbfafb; --ink:#2a2030; --sub:#7b7080; --line:#e2dbe4; --soft:#efebf0; --rule:#b0935a;
+  --accent:#5a2d52; --accent-soft:#efe6ee; --primary:#5a2d52; --on-primary:#fbf7fa;
+  --ok:#3f6b55; --ok-soft:#e6efe9; --bad:#8f2f3f; --bad-soft:#f5e8ea; --star:#b0935a;
+  --r:3px; --font:'Cormorant Garamond','Shippori Mincho',serif; --font-d:'Cormorant Garamond','Shippori Mincho',serif;
+  --term-size:2.15rem; --term-style:italic; --term-weight:600; --track:.03em; --btn-track:.08em;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.65;letter-spacing:var(--track);transition:background .35s,color .35s}
+[data-theme=elegant] body{font-size:16.5px}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hidden{display:none!important}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+
+/* header */
+.bar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--rule);transition:background .35s,border-color .35s}
+.bar-in{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.brand{margin:0;font-family:var(--font-d);font-size:1.2rem;font-weight:600;letter-spacing:var(--track)}
+[data-theme=elegant] .brand{font-size:1.7rem;font-style:italic}
+.tabs{display:flex;gap:4px;margin-right:auto}
+.tabs button{background:none;border:0;padding:8px 10px;color:var(--sub);border-bottom:2px solid transparent;font-weight:500}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+.tools{display:flex;align-items:center;gap:6px}
+.switch{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 8px;font-size:.8rem;color:var(--sub)}
+.switch input{position:absolute;opacity:0;pointer-events:none}
+.switch .track{width:30px;height:18px;border-radius:99px;background:var(--line);position:relative;transition:background .25s;flex:none}
+.switch .track::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 1px rgba(0,0,0,.08);transition:transform .25s}
+.switch input:checked+.track{background:var(--accent)}
+.switch input:checked+.track::after{transform:translateX(12px)}
+.switch input:focus-visible+.track{outline:2px solid var(--accent);outline-offset:2px}
+.icon{position:relative;display:grid;place-items:center;width:36px;height:36px;border:0;background:none;color:var(--sub);border-radius:var(--r)}
+.icon:hover{background:var(--soft);color:var(--ink)}
+.icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--star)}
+.dot.ok{background:var(--ok)}
+
+/* buttons & fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);font-weight:500;font-size:.9rem;letter-spacing:var(--btn-track);transition:background .15s,border-color .15s}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn.primary:hover{opacity:.9;background:var(--primary)}
+.btn.sm{padding:4px 10px;font-size:.8rem}
+.btn:disabled{opacity:.55;cursor:default}
+.link{background:none;border:0;padding:4px 6px;color:var(--sub);font-size:.82rem;border-radius:var(--r)}
+.link:hover{color:var(--ink);background:var(--soft)}
+.link.danger:hover{color:var(--bad);background:var(--bad-soft)}
+.link.accent{color:var(--accent)}
+.field{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);transition:border-color .15s}
+.field:focus{outline:none;border-color:var(--accent)}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+main{padding-top:28px;padding-bottom:64px}
+.notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:24px;background:var(--accent-soft);border-radius:var(--r);font-size:.88rem}
+
+/* list view */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.toolbar .search{flex:1;min-width:200px}
+.toolbar select{width:auto}
+.stats{display:flex;gap:36px;padding:0 0 18px;border-bottom:1px solid var(--rule)}
+.stats b{display:block;font-family:var(--font-d);font-size:1.7rem;font-weight:500;line-height:1.2}
+[data-theme=elegant] .stats b{font-size:2.1rem}
+.stats span{font-size:.78rem;color:var(--sub)}
+.entry{padding:24px 0;border-bottom:1px solid var(--line)}
+.entry-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.star{background:none;border:0;padding:0 2px;font-size:1.15rem;line-height:1;color:var(--line)}
+.star.on{color:var(--star)}
+.term{margin:0;font-family:var(--font-d);font-size:var(--term-size);font-style:var(--term-style);font-weight:var(--term-weight);line-height:1.25}
+.spk{display:inline-grid;place-items:center;width:28px;height:28px;border:0;background:none;color:var(--sub);border-radius:50%}
+.spk:hover{color:var(--accent);background:var(--accent-soft)}
+.spk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tag{font-size:.74rem;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.actions{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+.chip{border:1px solid var(--line);background:none;border-radius:99px;padding:2px 11px;font-size:.78rem;color:var(--sub)}
+.chip.on{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.meanings{margin-top:14px;display:grid;gap:14px}
+.m{display:grid;grid-template-columns:22px 1fr;column-gap:8px}
+.m-n{color:var(--accent);font-family:var(--font-d);font-weight:600;padding-top:1px}
+.m-t{font-weight:600}
+[data-theme=elegant] .m-t{font-weight:700}
+.pos{font-size:.76rem;color:var(--sub);margin-right:8px;font-weight:400}
+.ai{font-size:.68rem;color:var(--accent);border:1px solid currentColor;border-radius:3px;padding:0 4px;margin-left:6px;vertical-align:1px;font-weight:500}
+.ex{margin:8px 0 0;padding-left:12px;border-left:2px solid var(--line);font-size:.9rem}
+.ex.is-ai{border-left-color:var(--accent)}
+.ex p{margin:0}
+.ex .ja{color:var(--sub);font-size:.84rem}
+.empty{padding:56px 0;text-align:center;color:var(--sub)}
+
+/* quiz */
+#view-quiz{max-width:560px;margin:0 auto}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px}
+.panel h2{margin:0 0 4px;font-family:var(--font-d);font-size:1.25rem;font-weight:600}
+[data-theme=elegant] .panel h2{font-size:1.6rem}
+.muted{color:var(--sub);font-size:.88rem;margin:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0}
+.seg label{cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg div{text-align:center;padding:9px 6px;border:1px solid var(--line);border-radius:var(--r);font-size:.88rem;transition:all .15s}
+.seg input:checked+div{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.seg input:focus-visible+div{outline:2px solid var(--accent);outline-offset:2px}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.84rem;color:var(--sub)}
+.progress{height:2px;background:var(--line);margin-bottom:18px}
+.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.qterm{text-align:center;padding:26px 0 30px;border-bottom:1px solid var(--line)}
+.qterm h3{display:inline;margin:0;font-family:var(--font-d);font-size:2.4rem;font-style:var(--term-style);font-weight:var(--term-weight);line-height:1.2}
+[data-theme=elegant] .qterm h3{font-size:3.2rem}
+.qterm p{margin:0 0 10px;font-size:.82rem;color:var(--sub)}
+.qbody{padding-top:22px;display:grid;gap:14px}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:18px;border-top:1px solid var(--line)}
+.btn.again{color:var(--bad);border-color:var(--bad-soft);background:var(--bad-soft)}
+.btn.good{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.good:hover{background:var(--ok);opacity:.9}
+.done{text-align:center}
+.done .row{display:flex;gap:10px;justify-content:center;margin-top:22px}
+
+/* dialogs */
+dialog{padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);width:min(640px,calc(100vw - 24px));max-height:88vh;font-size:inherit;letter-spacing:var(--track)}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(24,18,28,.5)}
+.d-head{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--rule)}
+.d-head h3{margin:0;font-family:var(--font-d);font-size:1.1rem;font-weight:600}
+[data-theme=elegant] .d-head h3{font-size:1.4rem}
+.d-body{padding:22px;overflow-y:auto;display:grid;gap:20px}
+.d-foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 22px;border-top:1px solid var(--line);background:var(--soft)}
+.lbl{display:block;font-size:.8rem;color:var(--sub);margin-bottom:6px}
+.row2{display:flex;gap:8px}
+.mb{border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:10px;margin-bottom:12px}
+.mb-top{display:flex;justify-content:space-between;align-items:center}
+.mb-grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:560px){.mb-grid{grid-template-columns:1fr 2fr}}
+.erow{border:1px solid var(--line);border-radius:var(--r);padding:4px 10px;margin-top:8px}
+.erow input{width:100%;border:0;background:none;padding:5px 0;font-size:.88rem}
+.erow input:focus{outline:none}
+.erow .ja-in{color:var(--sub);border-top:1px solid var(--line)}
+.erow-top{display:flex;gap:6px;align-items:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(520px,calc(100vw - 32px));padding:11px 16px;background:var(--ink);color:var(--bg);border-radius:var(--r);font-size:.88rem;z-index:100;white-space:pre-wrap}
+@media(max-width:560px){.switch-label{display:none}.stats{gap:24px}.actions{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <h1 class="brand">LexiNote</h1>
+    <nav class="tabs">
+      <button id="tab-list" class="on" onclick="switchTab('list')">単語帳</button>
+      <button id="tab-quiz" onclick="switchTab('quiz')">一問一答</button>
+    </nav>
+    <div class="tools">
+      <label class="switch" title="エレガントモード">
+        <input type="checkbox" id="elegant-toggle" role="switch" aria-label="エレガントモード">
+        <span class="track"></span><span class="switch-label">エレガント</span>
+      </label>
+      <button class="icon" onclick="openSettings()" title="設定" aria-label="設定">
+        <svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+        <span id="api-dot" class="dot"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="api-banner" class="notice hidden">
+    <span>AIで訳・例文を補完するには、Gemini APIキーを設定してください。キーはこのブラウザ内にだけ保存されます。</span>
+    <button class="btn sm primary" onclick="openSettings()">APIキーを設定</button>
+  </div>
+
+  <section id="view-list">
+    <div class="toolbar">
+      <input id="search-input" class="field search" type="search" oninput="renderWordList()" placeholder="単語・訳・例文を検索" />
+      <select id="filter-status" class="field" onchange="renderWordList()">
+        <option value="all">すべて</option>
+        <option value="unmastered">未習得</option>
+        <option value="mastered">習得済み</option>
+        <option value="favorite">お気に入り</option>
+      </select>
+      <button class="btn primary" onclick="openWordModal()">単語を追加</button>
+    </div>
+    <div class="stats">
+      <div><b id="stat-total">0</b><span>登録</span></div>
+      <div><b id="stat-mastered">0</b><span>習得済み</span></div>
+      <div><b id="stat-details">0 / 0</b><span>意味 / 例文</span></div>
+    </div>
+    <div id="word-list-container"></div>
+  </section>
+
+  <section id="view-quiz" class="hidden">
+    <div id="quiz-setup" class="panel">
+      <h2>一問一答</h2>
+      <p class="muted">英語を見て意味を思い出します。多義語は登録した意味と例文をすべて確認できます。</p>
+      <div class="seg">
+        <label><input type="radio" name="quiz-scope" value="all" checked><div>すべて</div></label>
+        <label><input type="radio" name="quiz-scope" value="unmastered"><div>未習得</div></label>
+        <label><input type="radio" name="quiz-scope" value="favorite"><div>お気に入り</div></label>
+      </div>
+      <button class="btn primary" style="width:100%" onclick="startQuiz()">スタート</button>
+    </div>
+
+    <div id="quiz-active" class="hidden">
+      <div class="qhead"><span id="quiz-progress">1 / 10</span><button class="link" onclick="exitQuiz()">終了</button></div>
+      <div class="progress"><i id="quiz-bar"></i></div>
+      <div class="panel">
+        <div class="qterm">
+          <p>この意味は？</p>
+          <h3 id="quiz-term"></h3>
+          <button class="spk" onclick="speakText(quizQueue[quizIndex].term)" title="発音" aria-label="発音を聞く"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+        </div>
+        <div id="quiz-reveal-area" class="qbody"><button class="btn primary" onclick="revealQuizAnswer()">答えを見る</button></div>
+        <div id="quiz-answer-area" class="qbody hidden">
+          <div id="quiz-meanings-list" class="meanings"></div>
+          <div class="grade">
+            <button class="btn again" onclick="answerQuiz(false)">もう一度</button>
+            <button class="btn good" onclick="answerQuiz(true)">覚えた</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="quiz-result" class="panel done hidden">
+      <h2>おつかれさまでした</h2>
+      <p id="quiz-result-summary" class="muted"></p>
+      <div class="row">
+        <button class="btn" onclick="exitQuiz()">設定に戻る</button>
+        <button class="btn primary" onclick="startQuiz()">もう一度</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Word dialog -->
+<dialog id="word-modal">
+  <div class="d-head"><h3 id="modal-title">単語を追加</h3><button class="icon" onclick="closeDlg('word-modal')" aria-label="閉じる">✕</button></div>
+  <div class="d-body">
+    <input type="hidden" id="edit-word-id" />
+    <div>
+      <label class="lbl" for="input-term">英単語・英熟語</label>
+      <div class="row2">
+        <input id="input-term" class="field" type="text" placeholder="take off / run / address" style="font-weight:600" />
+        <button type="button" id="btn-ai-assist" class="btn" onclick="runAiComplementInForm()">AIで補完</button>
+      </div>
+      <p class="muted" style="margin-top:8px;font-size:.8rem">訳や例文が空欄のまま保存すると、AIが多義語の意味と例文を補います。入力済みの内容は変更されません。</p>
+    </div>
+    <div>
+      <div class="mb-top" style="margin-bottom:8px"><span class="lbl" style="margin:0">意味と例文</span><button type="button" class="link accent" onclick="addMeaningBlock()">意味を追加</button></div>
+      <div id="meanings-editor-container"></div>
+    </div>
+  </div>
+  <div class="d-foot">
+    <button class="btn" onclick="closeDlg('word-modal')">キャンセル</button>
+    <button id="btn-save-word" class="btn primary" onclick="saveWord()">保存</button>
+  </div>
+</dialog>
+
+<!-- Settings dialog -->
+<dialog id="settings-modal" style="max-width:460px">
+  <div class="d-head"><h3>設定</h3><button class="icon" onclick="closeDlg('settings-modal')" aria-label="閉じる">✕</button></div>
+  <div class="d-body">
+    <div>
+      <label class="lbl" for="input-api-key">Gemini APIキー</label>
+      <input id="input-api-key" class="field" type="password" placeholder="AIzaSy..." autocomplete="off" />
+    </div>
+    <div>
+      <label class="lbl" for="input-model">モデル名</label>
+      <div class="row2">
+        <input id="input-model" class="field" type="text" list="model-list" placeholder="gemini-3.8-flash" />
+        <button type="button" id="btn-list-models" class="btn" onclick="listModels()">一覧を取得</button>
+      </div>
+      <datalist id="model-list"></datalist>
+      <p class="muted" style="margin-top:6px;font-size:.78rem">「一覧を取得」で、お使いのキーで使えるモデルを候補に表示します。使えないモデルは自動で別のモデルに切り替わります。</p>
+    </div>
+    <div>
+      <span class="lbl">バックアップ（JSON）</span>
+      <div class="row2">
+        <button class="btn" style="flex:1" onclick="exportData()">書き出し</button>
+        <label class="btn" style="flex:1;cursor:pointer">読み込み<input type="file" accept=".json" onchange="importData(event)" hidden /></label>
+      </div>
+    </div>
+  </div>
+  <div class="d-foot">
+    <button class="btn" onclick="closeDlg('settings-modal')">閉じる</button>
+    <button class="btn primary" onclick="saveSettings()">保存</button>
+  </div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = 'lexinote_words_v1';
+const API_KEY_STORAGE = 'lexinote_gemini_api_key';
+const MODEL_STORAGE = 'lexinote_gemini_model';
+const THEME_KEY = 'lexinote_theme';
+const DEFAULT_MODEL = 'gemini-3.8-flash';
+// 選択中のモデルが使えない（404/429/500/503）場合に、順に試す代替モデル
+const FALLBACK_MODELS = ['gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.1-flash-lite'];
+const SPK = '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+let words = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+if (!words) {
+  words = [{
+    id: 'sample-1', term: 'take off', mastered: false, favorite: true,
+    meanings: [
+      { pos: '句動詞', meaning: '（飛行機が）離陸する', isAiMeaning: false, examples: [{ en: 'The plane took off on time despite the rain.', ja: '雨にもかかわらず、飛行機は定刻通りに離陸した。', isAi: false }] },
+      { pos: '句動詞', meaning: '（服・靴などを）脱ぐ', isAiMeaning: true, examples: [
+        { en: 'Please take off your shoes before entering the room.', ja: '部屋に入る前に靴を脱いでください。', isAi: true },
+        { en: 'He took off his heavy coat and sat down.', ja: '彼は重いコートを脱いで腰を下ろした。', isAi: false }] },
+      { pos: '句動詞', meaning: '（事業・製品などが）急に軌道に乗る', isAiMeaning: true, examples: [{ en: 'Her new business really took off this year.', ja: '彼女の新しいビジネスは今年大きく軌道に乗った。', isAi: true }] }
+    ]
+  }];
+  saveWords();
+}
+function saveWords() { localStorage.setItem(STORAGE_KEY, JSON.stringify(words)); }
+const getApiKey = () => localStorage.getItem(API_KEY_STORAGE) || '';
+const getModel = () => (localStorage.getItem(MODEL_STORAGE) || '').trim() || DEFAULT_MODEL;
+
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 5000);
+}
+function updateApiStatusUI() {
+  const has = !!getApiKey().trim();
+  $('api-banner').classList.toggle('hidden', has);
+  $('api-dot').classList.toggle('ok', has);
+}
+
+// --- THEME ---
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $('elegant-toggle').checked = t === 'elegant';
+  localStorage.setItem(THEME_KEY, t);
+}
+$('elegant-toggle').addEventListener('change', e => applyTheme(e.target.checked ? 'elegant' : 'standard'));
+
+// --- SPEECH ---
+function speakText(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = 0.95;
+  speechSynthesis.speak(u);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-speak]');
+  if (b) speakText(b.dataset.speak);
+});
+
+// --- NAV ---
+function switchTab(tab) {
+  const isList = tab === 'list';
+  $('view-list').classList.toggle('hidden', !isList);
+  $('view-quiz').classList.toggle('hidden', isList);
+  $('tab-list').classList.toggle('on', isList);
+  $('tab-quiz').classList.toggle('on', !isList);
+  if (isList) renderWordList();
+}
+
+// --- RENDER ---
+function meaningsHtml(w) {
+  return w.meanings.map((m, i) => `
+    <div class="m">
+      <span class="m-n">${i + 1}</span>
+      <div>
+        <div class="m-t">${m.pos ? `<span class="pos">${escapeHtml(m.pos)}</span>` : ''}${escapeHtml(m.meaning)}${m.isAiMeaning ? '<span class="ai">AI</span>' : ''}</div>
+        ${(m.examples || []).map(ex => `
+          <div class="ex ${ex.isAi ? 'is-ai' : ''}">
+            <p>${escapeHtml(ex.en)} <button class="spk" data-speak="${escapeAttr(ex.en)}" aria-label="例文を聞く" style="width:22px;height:22px;vertical-align:middle">${SPK}</button>${ex.isAi ? '<span class="ai">AI</span>' : ''}</p>
+            <p class="ja">${escapeHtml(ex.ja)}</p>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function renderWordList() {
+  const query = $('search-input').value.trim().toLowerCase();
+  const filter = $('filter-status').value;
+  let nm = 0, ne = 0;
+  words.forEach(w => { nm += w.meanings.length; w.meanings.forEach(m => ne += (m.examples || []).length); });
+  $('stat-total').textContent = words.length;
+  $('stat-mastered').textContent = words.filter(w => w.mastered).length;
+  $('stat-details').textContent = `${nm} / ${ne}`;
+
+  const list = words.filter(w => {
+    if (filter === 'unmastered' && w.mastered) return false;
+    if (filter === 'mastered' && !w.mastered) return false;
+    if (filter === 'favorite' && !w.favorite) return false;
+    if (!query) return true;
+    return w.term.toLowerCase().includes(query) || w.meanings.some(m =>
+      (m.meaning || '').toLowerCase().includes(query) ||
+      (m.examples || []).some(ex => (ex.en || '').toLowerCase().includes(query) || (ex.ja || '').toLowerCase().includes(query)));
+  });
+
+  $('word-list-container').innerHTML = list.length === 0
+    ? '<div class="empty">該当する単語がありません。「単語を追加」から登録できます。</div>'
+    : list.map(w => `
+    <article class="entry">
+      <div class="entry-head">
+        <button class="star ${w.favorite ? 'on' : ''}" onclick="toggleFavorite('${w.id}')" aria-label="お気に入り" aria-pressed="${!!w.favorite}">${w.favorite ? '★' : '☆'}</button>
+        <h3 class="term">${escapeHtml(w.term)}</h3>
+        <button class="spk" data-speak="${escapeAttr(w.term)}" aria-label="発音を聞く">${SPK}</button>
+        ${w.meanings.length > 1 ? `<span class="tag">多義語 ${w.meanings.length}</span>` : ''}
+        <div class="actions">
+          <button class="chip ${w.mastered ? 'on' : ''}" onclick="toggleMastered('${w.id}')">${w.mastered ? '習得済み' : '未習得'}</button>
+          <button id="ai-card-btn-${w.id}" class="link accent" onclick="complementExistingWord('${w.id}')" title="不足している意味・例文をAIで補う">AIで補完</button>
+          <button class="link" onclick="openWordModal('${w.id}')">編集</button>
+          <button class="link danger" onclick="deleteWord('${w.id}')">削除</button>
+        </div>
+      </div>
+      <div class="meanings">${meaningsHtml(w)}</div>
+    </article>`).join('');
+}
+
+function toggleMastered(id) { const w = words.find(x => x.id === id); if (w) { w.mastered = !w.mastered; saveWords(); renderWordList(); } }
+function toggleFavorite(id) { const w = words.find(x => x.id === id); if (w) { w.favorite = !w.favorite; saveWords(); renderWordList(); } }
+function deleteWord(id) {
+  if (!confirm('この単語を削除しますか？')) return;
+  words = words.filter(x => x.id !== id); saveWords(); renderWordList();
+}
+
+// --- GEMINI ---
+async function callGeminiForWord(term, existingMeanings) {
+  const apiKey = getApiKey().trim();
+  if (!apiKey) throw new Error('Gemini APIキーが未設定です。右上の設定から入力してください。');
+  const model = getModel();
+  const existing = (existingMeanings || []).filter(m => m.meaning && m.meaning.trim() !== '');
+
+  const prompt = `あなたは優秀な英語辞書・学習アシスタントです。
+対象の英単語・英熟語: "${term}"
+
+以下のルールに厳密に従ってJSONのみを出力してください（Markdownのコードブロックや説明文は不要です）。
+
+【ルール】
+1. ユーザー登録済みの意味リスト:
+${JSON.stringify(existing, null, 2)}
+
+2. 日本語訳の扱い:
+- 登録済みの意味がある場合は、それらの意味・品詞（pos）・既存例文（examples）を**一切変更・削除せずそのまま保持**してください。
+- さらに "${term}" に他にも重要な意味（多義語としての別の意味）があれば、未登録の主要な意味を追加してください（合計で最大4〜5個程度）。
+- 登録済みの意味が0件の場合は、"${term}" の主要な日本語訳をすべて（多義語なら意味ごとに分けて）登録してください。
+
+3. 例文の扱い:
+- **すべての意味について、最低1つ以上の自然な例文（en: 英文, ja: 日本語訳）が紐づいている状態**にしてください。
+- すでに例文がある意味には新しい例文を足さず、既存の例文をそのまま保持してください。
+- 例文が0個の意味には、その意味のニュアンスがよく伝わる自然な例文を**1つ**作成してください（isAi: true）。
+
+【出力JSONスキーマ】
+{
+  "meanings": [
+    {
+      "pos": "品詞（例: 動詞, 名詞, 形容詞, 句動詞 など）",
+      "meaning": "日本語訳",
+      "isAiMeaning": true または false（ユーザー登録済みの意味ならfalse、AIが追加した意味ならtrue）,
+      "examples": [
+        { "en": "英語の例文", "ja": "例文の日本語訳", "isAi": true または false（既存の例文ならfalse、AI生成ならtrue） }
+      ]
+    }
+  ]
+}`;
+
+  const body = JSON.stringify({
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: { responseMimeType: 'application/json' }
+  });
+  let res = null, usedModel = '';
+  const errors = [];
+  for (const m of [...new Set([model, ...FALLBACK_MODELS])]) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body
+    });
+    if (r.ok) { res = r; usedModel = m; break; }
+    let detail = '';
+    try { detail = (await r.json()).error?.message || ''; } catch {}
+    errors.push(`${m} → ${r.status} ${detail.slice(0, 140)}`);
+    if (![404, 429, 500, 503].includes(r.status)) break; // キー不正などは切り替えても直らない
+  }
+  if (!res) throw new Error('AIを呼び出せませんでした。\n' + errors.join('\n'));
+  if (usedModel !== model) toast(`${model} が使えなかったため ${usedModel} で生成しました。`);
+
+  const data = await res.json();
+  const raw = (data?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+  if (!raw) throw new Error('AIからの応答が空でした。');
+  let parsed;
+  try { parsed = JSON.parse(raw.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, '')); }
+  catch { throw new Error('AIの応答を読み取れませんでした。もう一度お試しください。'); }
+  if (!Array.isArray(parsed.meanings)) throw new Error('AIの応答形式が不正です。');
+  return parsed.meanings;
+}
+
+async function complementExistingWord(id) {
+  const w = words.find(x => x.id === id);
+  if (!w) return;
+  const btn = $(`ai-card-btn-${id}`);
+  const orig = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+  try {
+    w.meanings = await callGeminiForWord(w.term, w.meanings);
+    saveWords(); renderWordList();
+  } catch (e) {
+    toast(e.message);
+    btn.disabled = false; btn.innerHTML = orig;
+  }
+}
+
+// --- WORD DIALOG ---
+function openWordModal(id = null) {
+  $('edit-word-id').value = id || '';
+  $('meanings-editor-container').innerHTML = '';
+  if (id) {
+    const w = words.find(x => x.id === id);
+    $('modal-title').textContent = '単語を編集';
+    $('input-term').value = w.term;
+    w.meanings.forEach(m => addMeaningBlock(m));
+  } else {
+    $('modal-title').textContent = '単語を追加';
+    $('input-term').value = '';
+    addMeaningBlock();
+  }
+  $('word-modal').showModal();
+}
+function closeDlg(id) { $(id).close(); }
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+
+function addMeaningBlock(data = null) {
+  const block = document.createElement('div');
+  block.className = 'meaning-block mb';
+  block.dataset.isAiMeaning = data?.isAiMeaning ? 'true' : 'false';
+  const examples = data?.examples?.length ? data.examples : [{ en: '', ja: '', isAi: false }];
+  block.innerHTML = `
+    <div class="mb-top">
+      <span class="lbl" style="margin:0">意味</span>
+      <button type="button" class="link danger" onclick="this.closest('.meaning-block').remove()">この意味を削除</button>
+    </div>
+    <div class="mb-grid">
+      <input type="text" class="field input-pos" placeholder="品詞（動詞・句動詞など）" value="${escapeAttr(data?.pos || '')}" />
+      <input type="text" class="field input-meaning" placeholder="日本語訳（空欄ならAIが登録）" value="${escapeAttr(data?.meaning || '')}" style="font-weight:600" />
+    </div>
+    <div>
+      <div class="mb-top"><span class="lbl" style="margin:0">例文</span><button type="button" class="link accent" onclick="addExampleRow(this.closest('.meaning-block').querySelector('.examples-list'))">例文を追加</button></div>
+      <div class="examples-list"></div>
+    </div>`;
+  $('meanings-editor-container').appendChild(block);
+  const list = block.querySelector('.examples-list');
+  examples.forEach(ex => addExampleRow(list, ex));
+}
+
+function addExampleRow(listEl, ex = null) {
+  const row = document.createElement('div');
+  row.className = 'example-row erow';
+  row.dataset.isAi = ex?.isAi ? 'true' : 'false';
+  row.innerHTML = `
+    <div class="erow-top">
+      <input type="text" class="input-ex-en" placeholder="英文（I run every morning.）" value="${escapeAttr(ex?.en || '')}" style="font-weight:500" />
+      <button type="button" class="link danger" onclick="this.closest('.example-row').remove()" aria-label="例文を削除">✕</button>
+    </div>
+    <input type="text" class="input-ex-ja ja-in" placeholder="和訳（私は毎朝走ります。）" value="${escapeAttr(ex?.ja || '')}" />`;
+  listEl.appendChild(row);
+}
+
+function collectFormMeanings() {
+  const result = [];
+  document.querySelectorAll('#meanings-editor-container .meaning-block').forEach(b => {
+    const pos = b.querySelector('.input-pos').value.trim();
+    const meaning = b.querySelector('.input-meaning').value.trim();
+    const examples = [];
+    b.querySelectorAll('.example-row').forEach(r => {
+      const en = r.querySelector('.input-ex-en').value.trim();
+      const ja = r.querySelector('.input-ex-ja').value.trim();
+      if (en || ja) examples.push({ en, ja, isAi: r.dataset.isAi === 'true' });
+    });
+    if (meaning || examples.length) result.push({ pos, meaning, isAiMeaning: b.dataset.isAiMeaning === 'true', examples });
+  });
+  return result;
+}
+
+async function runAiComplementInForm() {
+  const term = $('input-term').value.trim();
+  if (!term) { toast('先に英単語・英熟語を入力してください。'); return; }
+  const btn = $('btn-ai-assist');
+  const orig = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>生成中';
+  try {
+    const result = await callGeminiForWord(term, collectFormMeanings());
+    $('meanings-editor-container').innerHTML = '';
+    result.forEach(m => addMeaningBlock(m));
+  } catch (e) { toast(e.message); }
+  finally { btn.disabled = false; btn.innerHTML = orig; }
+}
+
+async function saveWord() {
+  const term = $('input-term').value.trim();
+  if (!term) { toast('英単語・英熟語を入力してください。'); return; }
+  const editId = $('edit-word-id').value;
+  let meanings = collectFormMeanings();
+  const needsAi = meanings.length === 0 || meanings.some(m => !m.meaning || !m.examples || m.examples.length === 0);
+  const btn = $('btn-save-word');
+  const orig = btn.innerHTML;
+
+  if (needsAi) {
+    if (!getApiKey().trim()) {
+      if (meanings.length === 0) { toast('日本語訳が未入力です。APIキーを設定するか、訳を入力してください。'); return; }
+    } else {
+      btn.disabled = true; btn.innerHTML = '<span class="spin"></span>AIが補完中';
+      try { meanings = await callGeminiForWord(term, meanings); }
+      catch (e) { toast('AI補完に失敗しました。\n' + e.message); btn.disabled = false; btn.innerHTML = orig; return; }
+    }
+  }
+
+  if (editId) {
+    const w = words.find(x => x.id === editId);
+    if (w) { w.term = term; w.meanings = meanings; }
+  } else {
+    words.unshift({ id: 'w-' + Date.now(), term, mastered: false, favorite: false, meanings });
+  }
+  saveWords();
+  btn.disabled = false; btn.innerHTML = orig;
+  closeDlg('word-modal');
+  renderWordList();
+}
+
+// --- QUIZ ---
+let quizQueue = [], quizIndex = 0, quizCorrectCount = 0;
+
+function startQuiz() {
+  const scope = document.querySelector('input[name="quiz-scope"]:checked').value;
+  let pool = [...words];
+  if (scope === 'unmastered') pool = pool.filter(w => !w.mastered);
+  if (scope === 'favorite') pool = pool.filter(w => w.favorite);
+  if (pool.length === 0) { toast('条件に合う単語がありません。'); return; }
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  quizQueue = pool; quizIndex = 0; quizCorrectCount = 0;
+  $('quiz-setup').classList.add('hidden');
+  $('quiz-result').classList.add('hidden');
+  $('quiz-active').classList.remove('hidden');
+  showQuizQuestion();
+}
+
+function showQuizQuestion() {
+  $('quiz-progress').textContent = `${quizIndex + 1} / ${quizQueue.length}`;
+  $('quiz-bar').style.width = `${(quizIndex / quizQueue.length) * 100}%`;
+  $('quiz-term').textContent = quizQueue[quizIndex].term;
+  $('quiz-reveal-area').classList.remove('hidden');
+  $('quiz-answer-area').classList.add('hidden');
+}
+
+function revealQuizAnswer() {
+  $('quiz-meanings-list').innerHTML = meaningsHtml(quizQueue[quizIndex]);
+  $('quiz-reveal-area').classList.add('hidden');
+  $('quiz-answer-area').classList.remove('hidden');
+}
+
+function answerQuiz(remembered) {
+  const target = words.find(w => w.id === quizQueue[quizIndex].id);
+  if (target) { target.mastered = remembered; saveWords(); }
+  if (remembered) quizCorrectCount++;
+  quizIndex++;
+  if (quizIndex < quizQueue.length) {
+    showQuizQuestion();
+  } else {
+    $('quiz-active').classList.add('hidden');
+    $('quiz-result').classList.remove('hidden');
+    $('quiz-result-summary').textContent = `${quizQueue.length}問中 ${quizCorrectCount}問を「覚えた」として記録しました。`;
+  }
+}
+
+function exitQuiz() {
+  $('quiz-active').classList.add('hidden');
+  $('quiz-result').classList.add('hidden');
+  $('quiz-setup').classList.remove('hidden');
+}
+
+// --- SETTINGS ---
+function openSettings() {
+  $('input-api-key').value = getApiKey();
+  $('input-model').value = localStorage.getItem(MODEL_STORAGE) || '';
+  $('settings-modal').showModal();
+}
+async function listModels() {
+  const key = $('input-api-key').value.trim();
+  if (!key) { toast('先にAPIキーを入力してください。'); return; }
+  const btn = $('btn-list-models');
+  const orig = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+  try {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } });
+    if (!res.ok) {
+      let d = ''; try { d = (await res.json()).error?.message || ''; } catch {}
+      throw new Error(`取得に失敗しました (${res.status})\n${d.slice(0, 140)}`);
+    }
+    const ids = ((await res.json()).models || [])
+      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map(m => m.name.replace(/^models\//, ''))
+      .filter(n => /^gemini-/.test(n) && !/image|tts|live|embed|robotics|audio|computer|cyber/.test(n))
+      .sort().reverse();
+    $('model-list').innerHTML = ids.map(n => `<option value="${escapeAttr(n)}">`).join('');
+    toast(ids.length ? `${ids.length}件のモデルが見つかりました。入力欄をタップして選べます。` : '使えるモデルが見つかりませんでした。');
+  } catch (e) { toast(e.message); }
+  finally { btn.disabled = false; btn.innerHTML = orig; }
+}
+function saveSettings() {
+  localStorage.setItem(API_KEY_STORAGE, $('input-api-key').value.trim());
+  localStorage.setItem(MODEL_STORAGE, $('input-model').value.trim());
+  updateApiStatusUI();
+  closeDlg('settings-modal');
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify(words, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `lexinote-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!Array.isArray(imported)) throw new Error('format');
+      words = imported; saveWords(); renderWordList();
+      closeDlg('settings-modal'); toast('データを読み込みました。');
+    } catch { toast('JSONファイルの読み込みに失敗しました。'); }
+  };
+  reader.readAsText(file);
+}
+
+// --- UTILS ---
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function escapeAttr(s) { return escapeHtml(s).replace(/'/g, '&#39;'); }
+
+// --- INIT ---
+$('elegant-toggle').checked = document.documentElement.dataset.theme === 'elegant';
+updateApiStatusUI();
+renderWordList();
+</script>
+</body>
+</html>
