@@ -285,7 +285,12 @@ html[data-royal] .spin{border-color:#1a1405;border-right-color:transparent}
 #word-list-container .entry:not(.ja-on) .ex .ja{display:none}
 #word-list-container .entry:not(.ex-on):not(.ja-on) .m-h{margin-bottom:0}
 #word-list-container .entry.ex-on .ex .ja,#word-list-container .entry:not(.ex-on).ja-on .ex .ja{margin-top:2px}
-.ja-toggle.on,html[data-royal] .ja-toggle.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.view-toggle{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.view-toggle.on,html[data-royal] .view-toggle.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+#word-list-container .entry:not(.mean-on) .m-t,#word-list-container .entry:not(.mean-on) .m-h .bdg{display:none}
+#word-list-container .ex .ja:empty::before{content:"日本語訳は未登録です";font-style:italic;opacity:.8}
+#word-list-container .entry:not(.ja-on) .ja-gen{display:none}
+.ja-gen{margin:8px 0 0 30px}
 @keyframes peekIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 
 #quiz-active.cloze-mode .qterm,#quiz-active.cloze-mode #quiz-reveal-area,#quiz-active.cloze-mode #quiz-answer-area{display:none!important}
@@ -451,7 +456,7 @@ html.op-lock,html.op-lock body{overflow:hidden!important}
       <div><b id="stat-mastered">0</b><span>習得済み</span></div>
       <div><b id="stat-details">0 / 0</b><span>意味 / 例文</span></div>
     </div>
-    <p class="muted peek-hint">英単語をタップすると例文、「和訳」をタップすると日本語訳を表示／非表示できます。</p>
+    <p class="muted peek-hint">英単語をタップで例文、「意味」で単語の日本語訳、「例文訳」で例文の日本語訳を、それぞれ表示／非表示できます。</p>
     <div id="word-list-container"></div>
   </section>
 
@@ -1043,59 +1048,121 @@ checkUpdate();
     return list;
   };
 
-  /* ---------- tap the English word => toggle examples; "和訳" button => toggle Japanese translations ----------
-     The two states are kept separately per word (in memory only; nothing is written to storage). */
+  /* ---------- independent display toggles per word (in memory only; nothing is written to storage)
+       - tap the English word  => example sentences
+       - "意味" button         => Japanese meaning of the word
+       - "例文訳" button       => Japanese translations of the examples
+     The English word itself is always visible. ---------- */
   var listEl = $('word-list-container');
-  var exOn = new Set(), jaOn = new Set();
+  var st = { ex: new Set(), mean: new Set(), ja: new Set() };
+  var CLS = { ex: 'ex-on', mean: 'mean-on', ja: 'ja-on' };
+  function mkBtn(kind, label, aria){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'sbtn view-toggle'; b.setAttribute('data-k', kind);
+    b.textContent = label; b.setAttribute('aria-label', aria);
+    return b;
+  }
+  function storedMissingJa(id){
+    var w = words.find(function(x){ return x.id === id; });
+    if (!w) return 0;
+    var n = 0;
+    (w.meanings || []).forEach(function(m){ (m.examples || []).forEach(function(ex){ if (ex && ex.en && !String(ex.ja || '').trim()) n++; }); });
+    return n;
+  }
   function decorate(){
     listEl.querySelectorAll('.entry').forEach(function(en){
       var id = en.getAttribute('data-id'); if (!id) return;
       var term = en.querySelector('.term');
       var hasEx = !!en.querySelector('.exs');
-      var hasJa = Array.prototype.some.call(en.querySelectorAll('.ex .ja'), function(p){ return p.textContent.trim(); });
       en.classList.toggle('has-ex', hasEx);
-      if (hasEx && term) { term.setAttribute('role', 'button'); term.setAttribute('tabindex', '0'); term.setAttribute('aria-expanded', exOn.has(id) ? 'true' : 'false'); }
-      var jb = null;
-      if (hasJa) {
-        var spk = en.querySelector('.entry-head .spk');
-        jb = document.createElement('button');
-        jb.type = 'button'; jb.className = 'sbtn ja-toggle'; jb.textContent = '和訳';
-        jb.setAttribute('aria-label', '日本語訳の表示切り替え');
-        if (spk) spk.insertAdjacentElement('afterend', jb); else en.querySelector('.entry-head').appendChild(jb);
+      if (hasEx && term) { term.setAttribute('role', 'button'); term.setAttribute('tabindex', '0'); }
+      var head = en.querySelector('.entry-head'), spk = head.querySelector('.spk'), anchor = spk;
+      var bm = mkBtn('mean', '意味', '単語の日本語訳の表示切り替え');
+      if (anchor) anchor.insertAdjacentElement('afterend', bm); else head.appendChild(bm);
+      anchor = bm;
+      if (hasEx) { var bj = mkBtn('ja', '例文訳', '例文の日本語訳の表示切り替え'); anchor.insertAdjacentElement('afterend', bj); }
+      if (hasEx && storedMissingJa(id) > 0) {                     // translation data missing for some example(s): offer to recreate (never overwrites existing ones)
+        var g = document.createElement('button');
+        g.type = 'button'; g.className = 'sbtn ja-gen'; g.textContent = '未登録の日本語訳をAIで作成';
+        en.querySelector('.meanings').appendChild(g);
       }
-      en.classList.toggle('ex-on', hasEx && exOn.has(id));
-      en.classList.toggle('ja-on', hasJa && jaOn.has(id));
-      if (jb) { jb.classList.toggle('on', jaOn.has(id)); jb.setAttribute('aria-pressed', jaOn.has(id) ? 'true' : 'false'); }
+      ['ex', 'mean', 'ja'].forEach(function(k){
+        var on = st[k].has(id);
+        if (k === 'ex' && !hasEx) on = false;
+        if (k === 'ja' && !hasEx) on = false;
+        en.classList.toggle(CLS[k], on);
+      });
+      en.querySelectorAll('.view-toggle').forEach(function(b){
+        var k = b.getAttribute('data-k'), on = st[k].has(id);
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (term && hasEx) term.setAttribute('aria-expanded', st.ex.has(id) ? 'true' : 'false');
     });
   }
   var origRender = window.renderWordList;
   window.renderWordList = function(){ var r = origRender.apply(this, arguments); decorate(); return r; };
 
-  function flip(set, id){ if (set.has(id)) set.delete(id); else set.add(id); }
-  function toggleExamples(en){
-    var id = en.getAttribute('data-id');
-    if (!id || !en.querySelector('.exs')) return;          // no examples registered => nothing happens
-    flip(exOn, id);
-    en.classList.toggle('ex-on', exOn.has(id));
-    var t = en.querySelector('.term'); if (t) t.setAttribute('aria-expanded', exOn.has(id) ? 'true' : 'false');
-  }
-  function toggleJa(en, btn){
+  function toggle(en, k){
     var id = en.getAttribute('data-id'); if (!id) return;
-    flip(jaOn, id);
-    en.classList.toggle('ja-on', jaOn.has(id));
-    btn.classList.toggle('on', jaOn.has(id)); btn.setAttribute('aria-pressed', jaOn.has(id) ? 'true' : 'false');
+    if ((k === 'ex' || k === 'ja') && !en.querySelector('.exs')) return;     // no examples registered => nothing happens
+    if (st[k].has(id)) st[k].delete(id); else st[k].add(id);
+    var on = st[k].has(id);
+    en.classList.toggle(CLS[k], on);                                           // each state touches only its own class
+    var b = en.querySelector('.view-toggle[data-k="' + k + '"]');
+    if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    if (k === 'ex') { var t = en.querySelector('.term'); if (t) t.setAttribute('aria-expanded', on ? 'true' : 'false'); }
   }
   listEl.addEventListener('click', function(e){
-    var jb = e.target.closest && e.target.closest('.ja-toggle');
-    if (jb) { toggleJa(jb.closest('.entry'), jb); return; }
+    var tg = e.target.closest && e.target.closest('.view-toggle');
+    if (tg) { toggle(tg.closest('.entry'), tg.getAttribute('data-k')); return; }
+    var gen = e.target.closest && e.target.closest('.ja-gen');
+    if (gen) { createMissingJa(gen.closest('.entry').getAttribute('data-id'), gen); return; }
     var term = e.target.closest && e.target.closest('.term');
-    if (term) toggleExamples(term.closest('.entry'));
+    if (term) toggle(term.closest('.entry'), 'ex');
   });
   listEl.addEventListener('keydown', function(e){
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('term')) {
-      e.preventDefault(); toggleExamples(e.target.closest('.entry'));
+      e.preventDefault(); toggle(e.target.closest('.entry'), 'ex');
     }
   });
+
+  /* Recreate ONLY the missing Japanese translations (empty `ja`) of a word's examples with the existing Gemini setup.
+     Existing translations are never touched; examples are matched to their translation by index. */
+  var genBusy = false;
+  async function createMissingJa(id, btn){
+    if (genBusy) return;
+    var w = words.find(function(x){ return x.id === id; }); if (!w) return;
+    var apiKey = (typeof getApiKey === 'function' ? getApiKey() : '').trim();
+    if (!apiKey) { toast('日本語訳をAIで作成するには、設定でGemini APIキーを登録してください。'); return; }
+    var todo = [];
+    (w.meanings || []).forEach(function(m, mi){ (m.examples || []).forEach(function(ex, ei){ if (ex && ex.en && !String(ex.ja || '').trim()) todo.push({ k: mi + ':' + ei, mi: mi, ei: ei, en: ex.en }); }); });
+    if (!todo.length) return;
+    genBusy = true; if (btn) { btn.disabled = true; btn.textContent = '作成中…'; }
+    try {
+      var prompt = '次の英語の例文それぞれについて、自然で正確な日本語訳を作成してください。英文の意味を変えず、省略や追加をしないでください。JSONのみを出力し、Markdownのコードブロックや説明文は不要です。\n\n' +
+        '対象の英単語・英熟語: "' + w.term + '"\n【例文リスト】\n' + JSON.stringify(todo.map(function(t){ return { k: t.k, en: t.en }; })) +
+        '\n\n【出力JSONスキーマ】\n{ "items": [ { "k": "例文リストのk(そのまま)", "ja": "日本語訳" } ] }';
+      var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + AI_MODEL + ':generateContent', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
+      });
+      if (!res.ok) throw new Error('APIエラー (' + res.status + ')');
+      var data = await res.json();
+      var raw = ((data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [])
+        .filter(function(p){ return !p.thought; }).map(function(p){ return p.text || ''; }).join('');
+      var parsed = JSON.parse(raw.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, ''));
+      var fixed = 0;
+      (parsed.items || []).forEach(function(it){
+        var t = todo.find(function(x){ return x.k === it.k; });
+        if (!t || typeof it.ja !== 'string' || !it.ja.trim()) return;
+        var ex = w.meanings[t.mi].examples[t.ei];
+        if (ex && ex.en === t.en && !String(ex.ja || '').trim()) { ex.ja = it.ja.trim(); fixed++; }   // only fills empty slots, matched to its own sentence
+      });
+      if (fixed) { saveWords(); renderWordList(); toast('日本語訳を' + fixed + '件作成しました。'); }
+      else toast('日本語訳を作成できませんでした。');
+    } catch (e) { toast('日本語訳の作成に失敗しました。\n' + (e && e.message ? String(e.message).slice(0, 100) : '')); }
+    finally { genBusy = false; renderWordList(); }
+  }
 
   /* ---------- cloze (fill-in-the-blank) quiz ---------- */
   var cQueue = [], cIndex = 0, cCorrect = 0, cDone = false;
