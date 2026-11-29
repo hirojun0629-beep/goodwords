@@ -277,20 +277,13 @@ html[data-royal] .spin{border-color:#1a1405;border-right-color:transparent}
 <style id="features-css">
 /* ===== sort / tap-to-show examples & translations / cloze quiz ===== */
 .peek-hint{margin:10px 0 0;font-size:.78rem}
-#word-list-container .term{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-#word-list-container .entry.has-ex .term{cursor:pointer}
-#word-list-container .entry .exs{display:none}
-#word-list-container .entry.ex-on .exs,#word-list-container .entry.ja-on .exs{display:grid;animation:peekIn .16s ease-out}
-#word-list-container .entry:not(.ex-on) .ex .en{display:none}
-#word-list-container .entry:not(.ja-on) .ex .ja{display:none}
-#word-list-container .entry:not(.ex-on):not(.ja-on) .m-h{margin-bottom:0}
-#word-list-container .entry.ex-on .ex .ja,#word-list-container .entry:not(.ex-on).ja-on .ex .ja{margin-top:2px}
+/* Collapsed card = English word only (+ its normal buttons). Everything else is hidden, no empty boxes. */
+#word-list-container .entry:not(.open) .meanings,#word-list-container .entry:not(.open) .entry-head .tag,#word-list-container .entry:not(.open) .ja-gen{display:none}
+#word-list-container .entry.open .meanings{animation:peekIn .16s ease-out}
 .view-toggle{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .view-toggle.on,html[data-royal] .view-toggle.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
-#word-list-container .entry:not(.mean-on) .m-t,#word-list-container .entry:not(.mean-on) .m-h .bdg{display:none}
-#word-list-container .ex .ja:empty::before{content:"日本語訳は未登録です";font-style:italic;opacity:.8}
-#word-list-container .entry:not(.ja-on) .ja-gen{display:none}
 .ja-gen{margin:8px 0 0 30px}
+#word-list-container .ex .ja:empty::before{content:"日本語訳は未登録です";font-style:italic;opacity:.8}
 @keyframes peekIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 
 #quiz-active.cloze-mode .qterm,#quiz-active.cloze-mode #quiz-reveal-area,#quiz-active.cloze-mode #quiz-answer-area{display:none!important}
@@ -456,7 +449,7 @@ html.op-lock,html.op-lock body{overflow:hidden!important}
       <div><b id="stat-mastered">0</b><span>習得済み</span></div>
       <div><b id="stat-details">0 / 0</b><span>意味 / 例文</span></div>
     </div>
-    <p class="muted peek-hint">英単語をタップで例文、「意味」で単語の日本語訳、「例文訳」で例文の日本語訳を、それぞれ表示／非表示できます。</p>
+    <p class="muted peek-hint">「意味・例文を表示」をタップすると、単語の日本語訳・例文・例文の日本語訳をまとめて表示／非表示できます。</p>
     <div id="word-list-container"></div>
   </section>
 
@@ -1048,82 +1041,55 @@ checkUpdate();
     return list;
   };
 
-  /* ---------- independent display toggles per word (in memory only; nothing is written to storage)
-       - tap the English word  => example sentences
-       - "意味" button         => Japanese meaning of the word
-       - "例文訳" button       => Japanese translations of the examples
-     The English word itself is always visible. ---------- */
+  /* ---------- one button per word: show / hide [Japanese meaning + examples + example translations] together.
+       Display state only (in memory); stored data is never touched. The English word is always visible. ---------- */
   var listEl = $('word-list-container');
-  var st = { ex: new Set(), mean: new Set(), ja: new Set() };
-  var CLS = { ex: 'ex-on', mean: 'mean-on', ja: 'ja-on' };
-  function mkBtn(kind, label, aria){
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'sbtn view-toggle'; b.setAttribute('data-k', kind);
-    b.textContent = label; b.setAttribute('aria-label', aria);
-    return b;
-  }
+  var openIds = new Set();
+  var LABEL_OFF = '意味・例文を表示', LABEL_ON = '非表示にする';
   function storedMissingJa(id){
-    var w = words.find(function(x){ return x.id === id; });
+    var w = words.find(function(x){ return String(x.id) === id; });
     if (!w) return 0;
     var n = 0;
     (w.meanings || []).forEach(function(m){ (m.examples || []).forEach(function(ex){ if (ex && ex.en && !String(ex.ja || '').trim()) n++; }); });
     return n;
   }
+  function paint(en, on){
+    en.classList.toggle('open', on);
+    var b = en.querySelector('.view-toggle');
+    if (b) { b.textContent = on ? LABEL_ON : LABEL_OFF; b.classList.toggle('on', on); b.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+  }
   function decorate(){
-    listEl.querySelectorAll('.entry').forEach(function(en){
-      var id = en.getAttribute('data-id'); if (!id) return;
-      var term = en.querySelector('.term');
-      var hasEx = !!en.querySelector('.exs');
-      en.classList.toggle('has-ex', hasEx);
-      if (hasEx && term) { term.setAttribute('role', 'button'); term.setAttribute('tabindex', '0'); }
-      var head = en.querySelector('.entry-head'), spk = head.querySelector('.spk'), anchor = spk;
-      var bm = mkBtn('mean', '意味', '単語の日本語訳の表示切り替え');
-      if (anchor) anchor.insertAdjacentElement('afterend', bm); else head.appendChild(bm);
-      anchor = bm;
-      if (hasEx) { var bj = mkBtn('ja', '例文訳', '例文の日本語訳の表示切り替え'); anchor.insertAdjacentElement('afterend', bj); }
-      if (hasEx && storedMissingJa(id) > 0) {                     // translation data missing for some example(s): offer to recreate (never overwrites existing ones)
+    listEl.querySelectorAll('.entry').forEach(function(en, idx){
+      var id = en.getAttribute('data-id') || ('#' + idx);
+      en.setAttribute('data-key', id);
+      var head = en.querySelector('.entry-head'); if (!head) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'sbtn view-toggle';
+      b.setAttribute('aria-label', '単語の日本語訳・例文・例文訳の表示切り替え');
+      var spk = head.querySelector('.spk');
+      if (spk) spk.insertAdjacentElement('afterend', b); else head.appendChild(b);
+      if (storedMissingJa(id) > 0) {                 // some example has no translation saved: offer to recreate it (never overwrites)
         var g = document.createElement('button');
         g.type = 'button'; g.className = 'sbtn ja-gen'; g.textContent = '未登録の日本語訳をAIで作成';
-        en.querySelector('.meanings').appendChild(g);
+        var ms = en.querySelector('.meanings'); if (ms) ms.appendChild(g);
       }
-      ['ex', 'mean', 'ja'].forEach(function(k){
-        var on = st[k].has(id);
-        if (k === 'ex' && !hasEx) on = false;
-        if (k === 'ja' && !hasEx) on = false;
-        en.classList.toggle(CLS[k], on);
-      });
-      en.querySelectorAll('.view-toggle').forEach(function(b){
-        var k = b.getAttribute('data-k'), on = st[k].has(id);
-        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
-      if (term && hasEx) term.setAttribute('aria-expanded', st.ex.has(id) ? 'true' : 'false');
+      paint(en, openIds.has(id));
     });
   }
   var origRender = window.renderWordList;
   window.renderWordList = function(){ var r = origRender.apply(this, arguments); decorate(); return r; };
 
-  function toggle(en, k){
-    var id = en.getAttribute('data-id'); if (!id) return;
-    if ((k === 'ex' || k === 'ja') && !en.querySelector('.exs')) return;     // no examples registered => nothing happens
-    if (st[k].has(id)) st[k].delete(id); else st[k].add(id);
-    var on = st[k].has(id);
-    en.classList.toggle(CLS[k], on);                                           // each state touches only its own class
-    var b = en.querySelector('.view-toggle[data-k="' + k + '"]');
-    if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
-    if (k === 'ex') { var t = en.querySelector('.term'); if (t) t.setAttribute('aria-expanded', on ? 'true' : 'false'); }
-  }
   listEl.addEventListener('click', function(e){
     var tg = e.target.closest && e.target.closest('.view-toggle');
-    if (tg) { toggle(tg.closest('.entry'), tg.getAttribute('data-k')); return; }
-    var gen = e.target.closest && e.target.closest('.ja-gen');
-    if (gen) { createMissingJa(gen.closest('.entry').getAttribute('data-id'), gen); return; }
-    var term = e.target.closest && e.target.closest('.term');
-    if (term) toggle(term.closest('.entry'), 'ex');
-  });
-  listEl.addEventListener('keydown', function(e){
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('term')) {
-      e.preventDefault(); toggle(e.target.closest('.entry'), 'ex');
+    if (tg) {
+      var en = tg.closest('.entry'), id = en.getAttribute('data-key');
+      var on = !openIds.has(id);
+      if (on) openIds.add(id); else openIds.delete(id);
+      paint(en, on);
+      return;
     }
+    var gen = e.target.closest && e.target.closest('.ja-gen');
+    if (gen) createMissingJa(gen.closest('.entry').getAttribute('data-key'), gen);
   });
 
   /* Recreate ONLY the missing Japanese translations (empty `ja`) of a word's examples with the existing Gemini setup.
@@ -1131,7 +1097,7 @@ checkUpdate();
   var genBusy = false;
   async function createMissingJa(id, btn){
     if (genBusy) return;
-    var w = words.find(function(x){ return x.id === id; }); if (!w) return;
+    var w = words.find(function(x){ return String(x.id) === id; }); if (!w) return;
     var apiKey = (typeof getApiKey === 'function' ? getApiKey() : '').trim();
     if (!apiKey) { toast('日本語訳をAIで作成するには、設定でGemini APIキーを登録してください。'); return; }
     var todo = [];
