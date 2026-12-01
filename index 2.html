@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="standard">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>REGALIA</title>
+<link rel="icon" type="image/jpeg" href="./87ACC6AB-CEB8-471A-A84D-D9CDF00FFAD8.jpeg">
+<link rel="apple-touch-icon" href="./87ACC6AB-CEB8-471A-A84D-D9CDF00FFAD8.jpeg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('lexinote_theme')==='elegant'?'elegant':'standard'}catch(e){}</script>
+<script>try{if(localStorage.getItem('regalia_royal_mode_v1')==='1')document.documentElement.setAttribute('data-royal','1')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fafaf9; --surface:#fff; --ink:#17171a; --sub:#6e6e76; --line:#e8e8e5; --soft:#f3f3f1; --rule:#e8e8e5;
+  --accent:#2f5bea; --accent-soft:#eaeffd; --primary:#17171a; --on-primary:#fff;
+  --ok:#16794c; --ok-soft:#e5f3ec; --bad:#b42318; --bad-soft:#fdecea; --star:#e3a008;
+  --r:10px; --font:'Inter','Noto Sans JP',system-ui,sans-serif; --font-d:var(--font);
+  --term-size:1.45rem; --term-style:normal; --term-weight:600; --track:0; --btn-track:0;
+}
+[data-theme=elegant]{
+  --bg:#f4f2f5; --surface:#fbfafb; --ink:#2a2030; --sub:#7b7080; --line:#e2dbe4; --soft:#efebf0; --rule:#b0935a;
+  --accent:#5a2d52; --accent-soft:#efe6ee; --primary:#5a2d52; --on-primary:#fbf7fa;
+  --ok:#3f6b55; --ok-soft:#e6efe9; --bad:#8f2f3f; --bad-soft:#f5e8ea; --star:#b0935a;
+  --r:3px; --font:'Cormorant Garamond','Shippori Mincho',serif; --font-d:'Cormorant Garamond','Shippori Mincho',serif;
+  --term-style:italic; --term-weight:600;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.65;letter-spacing:var(--track);transition:background .35s,color .35s}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hidden{display:none!important}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+
+/* header */
+.bar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--rule);transition:background .35s,border-color .35s}
+.bar-in{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.brand{margin:0;font-family:var(--font-d);font-size:1.2rem;font-weight:600;letter-spacing:var(--track)}
+[data-theme=elegant] .brand{font-style:italic}
+.tabs{display:flex;gap:4px;margin-right:auto}
+.tabs button{background:none;border:0;padding:8px 10px;color:var(--sub);border-bottom:2px solid transparent;font-weight:500}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--accent)}
+.tools{display:flex;align-items:center;gap:6px}
+.switch{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 8px;font-size:.8rem;color:var(--sub)}
+.switch input{position:absolute;opacity:0;pointer-events:none}
+.switch .track{width:30px;height:18px;border-radius:99px;background:var(--line);position:relative;transition:background .25s;flex:none}
+.switch .track::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 1px rgba(0,0,0,.08);transition:transform .25s}
+.switch input:checked+.track{background:var(--accent)}
+.switch input:checked+.track::after{transform:translateX(12px)}
+.switch input:focus-visible+.track{outline:2px solid var(--accent);outline-offset:2px}
+.icon{position:relative;display:grid;place-items:center;width:36px;height:36px;border:0;background:none;color:var(--sub);border-radius:var(--r)}
+.icon:hover{background:var(--soft);color:var(--ink)}
+.icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--star)}
+.dot.ok{background:var(--ok)}
+
+/* buttons & fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);font-weight:500;font-size:.9rem;letter-spacing:var(--btn-track);transition:background .15s,border-color .15s}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn.primary:hover{opacity:.9;background:var(--primary)}
+.btn.sm{padding:4px 10px;font-size:.8rem}
+.btn:disabled{opacity:.55;cursor:default}
+.link{background:none;border:0;padding:4px 6px;color:var(--sub);font-size:.82rem;border-radius:var(--r)}
+.link:hover{color:var(--ink);background:var(--soft)}
+.link.danger:hover{color:var(--bad);background:var(--bad-soft)}
+.link.accent{color:var(--accent)}
+.field{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);transition:border-color .15s}
+.field:focus{outline:none;border-color:var(--accent)}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+main{padding-top:28px;padding-bottom:64px}
+.notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:24px;background:var(--accent-soft);border-radius:var(--r);font-size:.88rem}
+
+/* list view */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.toolbar .search{flex:1;min-width:200px}
+.toolbar select{width:auto}
+.stats{display:flex;gap:36px;padding:0 0 18px;border-bottom:1px solid var(--rule)}
+.stats b{display:block;font-family:var(--font-d);font-size:1.7rem;font-weight:500;line-height:1.2}
+.stats span{font-size:.78rem;color:var(--sub)}
+#word-list-container{margin-top:20px;display:grid;gap:16px}
+.entry{padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);transition:border-color .15s,background .35s}
+.entry:hover{border-color:var(--accent)}
+.entry-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.star{background:none;border:0;padding:0 2px;font-size:1.15rem;line-height:1;color:var(--line)}
+.star.on{color:var(--star)}
+.term{margin:0;font-family:var(--font-d);font-size:var(--term-size);font-style:var(--term-style);font-weight:var(--term-weight);line-height:1.25}
+.spk{display:inline-grid;place-items:center;width:28px;height:28px;border:0;background:none;color:var(--sub);border-radius:50%}
+.spk:hover{color:var(--accent);background:var(--accent-soft)}
+.spk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tag{font-size:.74rem;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.actions{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sbtn{border:1px solid transparent;border-radius:var(--r);padding:4px 10px;font-size:.78rem;font-weight:500;background:var(--soft);color:var(--ink);letter-spacing:var(--btn-track)}
+.sbtn:hover{background:var(--line)}
+.sbtn.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.sbtn.ai-btn{background:var(--accent-soft);color:var(--accent)}
+.sbtn.del{background:none;color:var(--sub)}
+.sbtn.del:hover{color:var(--bad);background:var(--bad-soft)}
+.chip{border:1px solid var(--line);background:none;border-radius:99px;padding:2px 11px;font-size:.78rem;color:var(--sub)}
+.chip.on{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.meanings{margin-top:14px;display:grid;gap:14px}
+.m{padding:14px;background:var(--soft);border:1px solid var(--line);border-radius:var(--r)}
+.m-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.m-n{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--on-primary);font-size:.72rem;font-weight:700}
+[data-theme=elegant] .m-n{font-family:var(--font-d);font-size:.9rem}
+.m-t{font-weight:700;font-size:.95rem}
+.pos{font-size:.72rem;padding:0 8px;border:1px solid var(--line);background:var(--surface);color:var(--sub);border-radius:4px;line-height:1.7;letter-spacing:0}
+.bdg{font-size:.66rem;font-weight:600;padding:0 6px;border-radius:4px;line-height:1.7;letter-spacing:0}
+.bdg.ai{background:var(--accent-soft);color:var(--accent)}
+.bdg.man{background:var(--ok-soft);color:var(--ok)}
+.exs{display:grid;gap:8px;padding-left:30px}
+.ex{border-left:2px solid var(--ok);padding:2px 0 2px 10px;font-size:.86rem}
+.ex.is-ai{border-left-color:var(--accent)}
+.ex .en{margin:0;font-weight:500;display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px}
+.ex .ja{margin:2px 0 0;color:var(--sub)}
+.ai-ex{font-size:.68rem;color:var(--accent);font-weight:500;letter-spacing:0}
+#quiz-meanings-list .bdg,#quiz-meanings-list .ai-ex{display:none}
+#meanings-editor-container{counter-reset:mb}
+.mb-title::before{counter-increment:mb;content:"意味 " counter(mb)}
+.empty{padding:56px 0;text-align:center;color:var(--sub)}
+
+/* quiz */
+#view-quiz{max-width:560px;margin:0 auto}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px}
+.panel h2{margin:0 0 4px;font-family:var(--font-d);font-size:1.25rem;font-weight:600}
+.muted{color:var(--sub);font-size:.88rem;margin:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0}
+.seg label{cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg div{text-align:center;padding:9px 6px;border:1px solid var(--line);border-radius:var(--r);font-size:.88rem;transition:all .15s}
+.seg input:checked+div{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.seg input:focus-visible+div{outline:2px solid var(--accent);outline-offset:2px}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.84rem;color:var(--sub)}
+.progress{height:2px;background:var(--line);margin-bottom:18px}
+.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.qterm{text-align:center;padding:26px 0 30px;border-bottom:1px solid var(--line)}
+.qterm h3{display:inline;margin:0;font-family:var(--font-d);font-size:2.4rem;font-style:var(--term-style);font-weight:var(--term-weight);line-height:1.2}
+.qterm p{margin:0 0 10px;font-size:.82rem;color:var(--sub)}
+.qbody{padding-top:22px;display:grid;gap:14px}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:18px;border-top:1px solid var(--line)}
+.btn.again{color:var(--bad);border-color:var(--bad-soft);background:var(--bad-soft)}
+.btn.good{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.good:hover{background:var(--ok);opacity:.9}
+.done{text-align:center}
+.done .row{display:flex;gap:10px;justify-content:center;margin-top:22px}
+
+/* dialogs */
+dialog{padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);width:min(640px,calc(100vw - 24px));max-height:88vh;font-size:inherit;letter-spacing:var(--track)}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(24,18,28,.5)}
+.d-head{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--rule)}
+.d-head h3{margin:0;font-family:var(--font-d);font-size:1.1rem;font-weight:600}
+.d-body{padding:22px;overflow-y:auto;display:grid;gap:20px}
+.d-foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 22px;border-top:1px solid var(--line);background:var(--soft)}
+.lbl{display:block;font-size:.8rem;color:var(--sub);margin-bottom:6px}
+.row2{display:flex;gap:8px}
+.mb{border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:10px;margin-bottom:12px}
+.mb-top{display:flex;justify-content:space-between;align-items:center}
+.mb-grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:560px){.mb-grid{grid-template-columns:1fr 2fr}}
+.erow{border:1px solid var(--line);border-radius:var(--r);padding:4px 10px;margin-top:8px}
+.erow input{width:100%;border:0;background:none;padding:5px 0;font-size:.88rem}
+.erow input:focus{outline:none}
+.erow .ja-in{color:var(--sub);border-top:1px solid var(--line)}
+.erow-top{display:flex;gap:6px;align-items:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(520px,calc(100vw - 32px));padding:11px 16px;background:var(--ink);color:var(--bg);border-radius:var(--r);font-size:.88rem;z-index:100;white-space:pre-wrap}
+@media(max-width:560px){.switch-label{display:none}.stats{gap:24px}.actions{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style id="royal-css">
+/* ===== ROYAL MODE (hidden feature; activated via html[data-royal]) ===== */
+html[data-royal]{
+  color-scheme:dark;
+  --bg:#070a16; --surface:#0e1328; --ink:#f4ecd6; --sub:#bfb292; --line:rgba(212,175,55,.26); --soft:#131a35; --rule:rgba(212,175,55,.42);
+  --accent:#e2bb52; --accent-soft:rgba(212,175,55,.14); --primary:#d4af37; --on-primary:#1a1405;
+  --ok:#86d6a6; --ok-soft:rgba(110,200,150,.14); --bad:#ff9a9a; --bad-soft:rgba(235,100,100,.15); --star:#f0cf6a;
+  --r:3px; --font:'Cormorant Garamond','Shippori Mincho',serif; --font-d:'Cormorant Garamond','Shippori Mincho',serif;
+  --term-style:italic; --term-weight:600;
+  --gold-grad:linear-gradient(135deg,#8a6a1c 0%,#d4af37 22%,#f7e08a 48%,#d4af37 72%,#8a6a1c 100%);
+}
+html[data-royal] body{font-weight:500;
+  background:radial-gradient(1100px 560px at 50% -120px,rgba(212,175,55,.16),transparent 70%),
+             radial-gradient(900px 600px at 100% 100%,rgba(40,60,130,.28),transparent 70%),
+             linear-gradient(180deg,#0a0f24 0%,#060812 100%) fixed;
+  background-color:#060812}
+/* delicate double frame around the viewport + slow light sheen */
+html[data-royal] body::before{content:"";position:fixed;inset:6px;z-index:30;pointer-events:none;border:1px solid rgba(212,175,55,.55);
+  box-shadow:inset 0 0 0 3px rgba(6,8,18,.0),inset 0 0 0 4px rgba(212,175,55,.18)}
+html[data-royal] body::after{content:"";position:fixed;top:-20%;bottom:-20%;left:-40%;width:30%;z-index:29;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,236,170,.07),transparent);transform:skewX(-18deg);animation:royalSweep 11s ease-in-out infinite}
+@keyframes royalSweep{0%,55%{transform:translateX(0) skewX(-18deg)}100%{transform:translateX(560%) skewX(-18deg)}}
+
+/* header */
+html[data-royal] .bar{overflow:hidden;background:linear-gradient(180deg,#121936,#0b1024);border-bottom:1px solid transparent}
+html[data-royal] .bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,#8a6a1c,#f7e08a,#8a6a1c,transparent);background-size:200% 100%;animation:royalLine 7s linear infinite}
+html[data-royal] .bar::before{content:"";position:absolute;top:0;bottom:0;left:-30%;width:22%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,236,170,.10),transparent);transform:skewX(-18deg);animation:royalBar 8s ease-in-out infinite}
+@keyframes royalLine{to{background-position:-200% 0}}
+@keyframes royalBar{0%,50%{left:-30%}100%{left:130%}}
+html[data-royal] .brand{color:#f3da8a;text-shadow:0 0 14px rgba(212,175,55,.35);font-style:italic;display:flex;align-items:center;gap:8px}
+html[data-royal] .brand::before{content:"";width:22px;height:16px;flex:none;background:var(--gold-grad);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Cpath d='M1.5 13.5 0.6 3.2 6.6 8 12 1.2 17.4 8 23.4 3.2 22.5 13.5Z'/%3E%3Crect x='2' y='14.4' width='20' height='1.6' rx='.6'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Cpath d='M1.5 13.5 0.6 3.2 6.6 8 12 1.2 17.4 8 23.4 3.2 22.5 13.5Z'/%3E%3Crect x='2' y='14.4' width='20' height='1.6' rx='.6'/%3E%3C/svg%3E") center/contain no-repeat}
+html[data-royal] .brand::after{content:"ROYAL";font-style:normal;font-size:.58rem;font-weight:600;letter-spacing:.24em;padding:1px 6px 1px 8px;border:1px solid rgba(212,175,55,.6);color:#e9cd7a;border-radius:2px;line-height:1.5}
+html[data-royal] .tabs button.on{color:#f3da8a;border-bottom-color:#d4af37;box-shadow:0 6px 10px -8px rgba(212,175,55,.8)}
+html[data-royal] .switch .track{background:rgba(212,175,55,.25)}
+html[data-royal] .switch .track::after{background:#f4ecd6}
+html[data-royal] .switch input:checked+.track,html[data-royal] .switch .track{background:linear-gradient(90deg,#8a6a1c,#d4af37)}
+html[data-royal] .switch .track::after{transform:translateX(12px)}
+
+/* buttons: polished gold with a slow sheen */
+html[data-royal] .btn{background:#0e1328;border-color:rgba(212,175,55,.38);color:var(--ink)}
+html[data-royal] .btn:hover{background:#171f40;border-color:rgba(212,175,55,.7)}
+html[data-royal] .btn.primary{position:relative;overflow:hidden;color:#1a1405;font-weight:600;border-color:#f0d27a;
+  background:var(--gold-grad);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 10px rgba(212,175,55,.22)}
+html[data-royal] .btn.primary:hover{background:var(--gold-grad);filter:brightness(1.07);opacity:1}
+html[data-royal] .btn.primary::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:38%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:royalSheen 6s ease-in-out infinite}
+@keyframes royalSheen{0%,60%{left:-60%}100%{left:140%}}
+html[data-royal] .btn.again{color:var(--bad);background:var(--bad-soft);border-color:rgba(255,154,154,.35)}
+html[data-royal] .btn.good{background:linear-gradient(135deg,#2b6b4a,#3f8d65);border-color:#86d6a6;color:#f2fff7}
+html[data-royal] .sbtn{background:#161e3d}
+html[data-royal] .sbtn:hover{background:#1f2950}
+html[data-royal] .sbtn.ok{background:var(--ok-soft)}
+html[data-royal] .sbtn.ai-btn{background:var(--accent-soft)}
+html[data-royal] .sbtn.del{background:none}
+html[data-royal] .icon:hover,html[data-royal] .link:hover{background:var(--accent-soft);color:#f3da8a}
+html[data-royal] .field{background:#0a0f22;border-color:rgba(212,175,55,.3);color:var(--ink)}
+html[data-royal] .field:focus{border-color:#d4af37;box-shadow:0 0 0 3px rgba(212,175,55,.15)}
+html[data-royal] .field::placeholder,html[data-royal] .erow input::placeholder{color:#8e8467}
+
+/* surfaces: double gold frame */
+html[data-royal] .entry,html[data-royal] .panel,html[data-royal] dialog{background:linear-gradient(180deg,#0f1530,#0b1025);
+  border-color:rgba(212,175,55,.5);box-shadow:inset 0 0 0 3px #0b1025,inset 0 0 0 4px rgba(212,175,55,.2),0 8px 28px rgba(0,0,0,.45)}
+html[data-royal] .entry:hover{border-color:#e2bb52;box-shadow:inset 0 0 0 3px #0b1025,inset 0 0 0 4px rgba(212,175,55,.34),0 8px 28px rgba(0,0,0,.45),0 0 18px rgba(212,175,55,.12)}
+html[data-royal] .m{background:#121936;border-color:rgba(212,175,55,.2)}
+html[data-royal] .pos{background:#0b1025;color:#cdbf9b}
+html[data-royal] .notice{background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.25)}
+html[data-royal] .term{color:#f6e3a0}
+html[data-royal] .m-n{background:var(--gold-grad);color:#1a1405}
+html[data-royal] .stats{border-bottom-color:transparent;border-image:linear-gradient(90deg,#8a6a1c,#f7e08a 50%,#8a6a1c) 1}
+html[data-royal] .stats b{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+html[data-royal] .ex,html[data-royal] .ex.is-ai{border-left-color:#d4af37}
+html[data-royal] .ex .en{color:#fbf3dc}
+html[data-royal] .progress i{background:var(--gold-grad)}
+html[data-royal] .seg input:checked+div{box-shadow:0 0 12px rgba(212,175,55,.2)}
+html[data-royal] .qterm h3{color:#f6e3a0;text-shadow:0 0 18px rgba(212,175,55,.25)}
+html[data-royal] .d-head{background:linear-gradient(180deg,#141b3b,#0f1530)}
+html[data-royal] .d-foot{background:#0b1025}
+html[data-royal] dialog::backdrop{background:rgba(2,3,10,.72);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+html[data-royal] .toast{background:#f4ecd6;color:#14100a;border:1px solid #d4af37}
+html[data-royal] .spin{border-color:#1a1405;border-right-color:transparent}
+
+/* transition overlay (enter / leave) */
+#royal-fx{position:fixed;inset:0;z-index:9000;pointer-events:none;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(600px 400px at 50% 48%,rgba(212,175,55,.38),rgba(8,12,30,.96) 70%),#060812;overflow:hidden}
+#royal-fx.play{animation:royalFx 1.9s ease both}
+@keyframes royalFx{0%{opacity:0}26%{opacity:1}64%{opacity:1}100%{opacity:0}}
+#royal-fx .fx-crown{width:74px;height:52px;background:var(--gold-grad,linear-gradient(135deg,#8a6a1c,#f7e08a,#8a6a1c));
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Cpath d='M1.5 13.5 0.6 3.2 6.6 8 12 1.2 17.4 8 23.4 3.2 22.5 13.5Z'/%3E%3Crect x='2' y='14.4' width='20' height='1.6' rx='.6'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Cpath d='M1.5 13.5 0.6 3.2 6.6 8 12 1.2 17.4 8 23.4 3.2 22.5 13.5Z'/%3E%3Crect x='2' y='14.4' width='20' height='1.6' rx='.6'/%3E%3C/svg%3E") center/contain no-repeat;
+  transform:translateY(10px) scale(.92);opacity:0}
+#royal-fx.play .fx-crown{animation:fxRise 1.9s cubic-bezier(.22,.61,.36,1) both}
+#royal-fx .fx-title{margin:16px 0 0;padding-left:.45em;font-family:'Cormorant Garamond','Shippori Mincho',Georgia,serif;font-weight:600;font-size:clamp(1.5rem,6.5vmin,2.3rem);letter-spacing:.45em;color:#f3da8a;text-shadow:0 0 18px rgba(212,175,55,.5);opacity:0}
+#royal-fx .fx-sub{margin:6px 0 0;padding-left:.3em;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:clamp(.95rem,3.6vmin,1.2rem);letter-spacing:.3em;color:#cdbf9b;opacity:0}
+#royal-fx.play .fx-title,#royal-fx.play .fx-sub{animation:fxText 1.9s ease both}
+#royal-fx .fx-shine{position:absolute;top:-20%;bottom:-20%;left:-40%;width:28%;background:linear-gradient(100deg,transparent,rgba(255,240,180,.45),transparent);transform:skewX(-18deg)}
+#royal-fx.play .fx-shine{animation:fxShine 1.5s ease-in-out .15s both}
+@keyframes fxRise{0%{opacity:0;transform:translateY(10px) scale(.92)}30%,66%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px) scale(1.02)}}
+@keyframes fxText{0%,10%{opacity:0}34%,64%{opacity:1}100%{opacity:0}}
+@keyframes fxShine{from{left:-40%}to{left:140%}}
+</style>
+<style id="features-css">
+/* ===== sort / tap-to-show examples & translations / cloze quiz ===== */
+.peek-hint{margin:10px 0 0;font-size:.78rem}
+/* Collapsed card = English word only (+ its normal buttons). Everything else is hidden, no empty boxes. */
+:is(#word-list-container,#cat-word-list) .entry:not(.open) .meanings,:is(#word-list-container,#cat-word-list) .entry:not(.open) .entry-head .tag,:is(#word-list-container,#cat-word-list) .entry:not(.open) .ja-gen{display:none}
+:is(#word-list-container,#cat-word-list) .entry.open .meanings{animation:peekIn .16s ease-out}
+.view-toggle{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.view-toggle.on,html[data-royal] .view-toggle.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.ja-gen{margin:8px 0 0 30px}
+:is(#word-list-container,#cat-word-list) .ex .ja:empty::before{content:"日本語訳は未登録です";font-style:italic;opacity:.8}
+@keyframes peekIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+
+#quiz-active.cloze-mode .qterm,#quiz-active.cloze-mode #quiz-reveal-area,#quiz-active.cloze-mode #quiz-answer-area{display:none!important}
+#cloze-area{display:none}
+#quiz-active.cloze-mode #cloze-area{display:block}
+.cloze-q{padding:26px 0 24px;border-bottom:1px solid var(--line)}
+.cloze-q p{margin:0 0 12px;font-size:.82rem;color:var(--sub);text-align:center}
+.cloze-sentence{font-family:var(--font-d);font-size:1.3rem;line-height:1.9;font-weight:500;overflow-wrap:anywhere}
+.cloze-blank{display:inline-block;min-width:5.2em;height:1.05em;vertical-align:-.15em;border-bottom:2px solid var(--accent);margin:0 .15em}
+.cloze-blank.filled{min-width:0;height:auto;vertical-align:baseline;font-weight:700;color:var(--ok);border-bottom-color:var(--ok)}
+.cloze-body{padding-top:22px;display:grid;gap:14px}
+.cloze-choices{display:grid;gap:10px}
+.cloze-choice{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:12px 14px;text-align:left;font:inherit;font-size:1.02rem;font-weight:500;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s}
+.cloze-choice:hover{border-color:var(--accent)}
+.cloze-choice .cc-n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;background:var(--soft);color:var(--sub)}
+.cloze-choice .cc-t{flex:1;min-width:0;overflow-wrap:anywhere}
+.cloze-choice .cc-m{flex:none;font-weight:700}
+.cloze-choice.locked{pointer-events:none}
+.cloze-choice.locked:not(.right):not(.wrong){opacity:.5}
+.cloze-choice.right{border-color:var(--ok);background:var(--ok-soft)}
+.cloze-choice.right .cc-n{background:var(--ok);color:#fff}
+.cloze-choice.right .cc-m{color:var(--ok)}
+.cloze-choice.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.cloze-choice.wrong .cc-n{background:var(--bad);color:#fff}
+.cloze-choice.wrong .cc-m{color:var(--bad)}
+.cloze-verdict{font-weight:700;font-size:1.05rem}
+.cloze-verdict.ok{color:var(--ok)}
+.cloze-verdict.bad{color:var(--bad)}
+.cloze-fb p{margin:0}
+.cloze-hit{background:var(--accent-soft);color:var(--accent);padding:0 3px;border-radius:3px;font-weight:700}
+.cloze-fb .ex{margin-top:10px}
+</style>
+<style id="categories-css">
+/* ===== categories ===== */
+.cat-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:18px}
+.cat-head h2{margin:0;font-family:var(--font-d);font-size:1.25rem;font-weight:600;overflow-wrap:anywhere}
+.cat-head .grow{flex:1}
+#cat-list{display:grid;gap:12px;margin-top:6px}
+.cat-card{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);transition:border-color .15s}
+.cat-card:hover{border-color:var(--accent)}
+.cat-open{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;border:0;padding:16px 16px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cat-name{font-family:var(--font-d);font-size:1.1rem;font-weight:600;overflow-wrap:anywhere}
+.cat-count{flex:none;color:var(--sub);font-size:.85rem}
+.cat-actions{display:flex;gap:6px;flex:none;padding-right:12px}
+@media(max-width:520px){.cat-card{flex-wrap:wrap}.cat-actions{width:100%;padding:0 14px 12px}}
+#cat-word-list{margin-top:20px;display:grid;gap:16px}
+.cat-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.pick-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pick-tools .muted{margin-left:auto}
+#cat-picker-list{display:grid;gap:6px}
+.pick-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pick-row input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+.pick-row.sel{border-color:var(--accent);background:var(--accent-soft)}
+.pick-row.added{opacity:.6;cursor:default}
+.pick-term{font-weight:600;overflow-wrap:anywhere}
+.pick-mean{color:var(--sub);font-size:.82rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick-added{margin-left:auto;flex:none;font-size:.72rem;padding:1px 8px;border-radius:99px;background:var(--soft);color:var(--sub)}
+#cat-picker-modal .d-body.scroll{flex:1;min-height:0;overflow-y:auto}
+html[data-royal] .cat-card,html[data-royal] .pick-row{border-color:rgba(212,175,55,.4);background:linear-gradient(180deg,#0f1530,#0b1025)}
+html[data-royal] .pick-row.sel{background:var(--accent-soft);border-color:#d4af37}
+</style>
+<style id="opening-css">
+/* ===== Opening sequence (independent of app styles) ===== */
+#opening{position:fixed;inset:0;z-index:9999;background:#efe6d5;display:flex;align-items:center;justify-content:center;
+  opacity:1;transition:opacity 1s ease;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+#opening.out{opacity:0;pointer-events:none}
+#opening .op-scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:0 24px;text-align:center;opacity:0;transition:opacity 1.2s ease}
+#opening .op-scene.show{opacity:1}
+#opening .op-scene.leave{transition-duration:.8s}
+#opening .op-crown{width:clamp(96px,26vmin,190px);height:auto;display:block;transform:translateY(8px);transition:transform 1.6s cubic-bezier(.22,.61,.36,1);
+  -webkit-user-drag:none;pointer-events:none}
+#opening .op-scene.show .op-crown{transform:none}
+#opening .op-name{margin:clamp(14px,3.2vmin,26px) 0 0;padding-left:.5em;font-family:'Cormorant Garamond','Shippori Mincho',Georgia,'Times New Roman',serif;
+  font-weight:500;font-size:clamp(1.7rem,7vmin,2.7rem);letter-spacing:.5em;line-height:1.2;color:#2b2419;text-transform:uppercase}
+#opening .op-credit{margin:0;padding-left:.22em;font-family:'Cormorant Garamond','Shippori Mincho',Georgia,'Times New Roman',serif;
+  font-weight:500;font-size:clamp(1.05rem,4.2vmin,1.6rem);letter-spacing:.22em;line-height:1.5;color:#4a3f30}
+#opening .op-credit b{font-weight:600;color:#2b2419}
+html.op-lock,html.op-lock body{overflow:hidden!important}
+@media(prefers-reduced-motion:reduce){#opening,#opening .op-scene,#opening .op-crown{transition:opacity 1s ease!important}}
+</style>
+</head>
+<body>
+<!-- Opening sequence -->
+<div id="opening" role="presentation" aria-hidden="true">
+  <div class="op-scene" id="opScene1">
+    <img class="op-crown" src="./crown.webp" alt="" draggable="false">
+    <p class="op-name">Regalia</p>
+  </div>
+  <div class="op-scene" id="opScene2">
+    <p class="op-credit">Developed by <b>BrainDrain</b></p>
+  </div>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, ov=document.getElementById('opening');
+  if(!ov) return;
+  root.classList.add('op-lock');
+  var s1=document.getElementById('opScene1'), s2=document.getElementById('opScene2');
+  var done=false, started=false;
+
+  /* block interaction with the app underneath (focus / keyboard) until the opening ends */
+  var locked=[];
+  function lock(){
+    Array.prototype.forEach.call(document.body.children,function(el){
+      if(el!==ov && el.tagName!=='SCRIPT' && !el.hasAttribute('inert')){el.setAttribute('inert','');locked.push(el);}
+    });
+  }
+  function unlock(){locked.forEach(function(el){el.removeAttribute('inert');});locked=[];}
+  document.addEventListener('DOMContentLoaded',lock);
+  if(document.readyState!=='loading') lock();
+
+  function finish(){
+    if(done) return; done=true;
+    unlock();
+    root.classList.remove('op-lock');
+    if(ov.parentNode) ov.parentNode.removeChild(ov);
+  }
+
+  function run(){
+    if(started) return; started=true;
+    var T_IN=1200, HOLD1=1100, T_OUT=800, GAP=250, HOLD2=1400, T_END=1000;
+    requestAnimationFrame(function(){requestAnimationFrame(function(){ s1.classList.add('show'); });});
+    setTimeout(function(){ s1.classList.add('leave'); s1.classList.remove('show'); }, T_IN+HOLD1);
+    setTimeout(function(){ s2.classList.add('show'); }, T_IN+HOLD1+T_OUT+GAP);
+    setTimeout(function(){ s2.classList.add('leave'); ov.classList.add('out'); }, T_IN+HOLD1+T_OUT+GAP+T_IN+HOLD2);
+    setTimeout(function(){ unlock(); }, T_IN+HOLD1+T_OUT+GAP+T_IN+HOLD2+300);
+    setTimeout(finish, T_IN+HOLD1+T_OUT+GAP+T_IN+HOLD2+T_END+100);
+  }
+
+  /* wait briefly for the crown image and the serif font so the fade-in is clean */
+  var img=ov.querySelector('.op-crown');
+  var imgReady=new Promise(function(res){
+    if(img.complete) return res();
+    img.addEventListener('load',res); img.addEventListener('error',res);
+  });
+  var fontReady=(document.fonts&&document.fonts.load)?document.fonts.load('500 1em "Cormorant Garamond"').catch(function(){}):Promise.resolve();
+  Promise.all([imgReady,fontReady]).then(run);
+  setTimeout(run,1500); /* never wait longer than this */
+})();
+</script>
+
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <h1 class="brand">REGALIA</h1>
+    <nav class="tabs">
+      <button id="tab-list" class="on" onclick="switchTab('list')">単語帳</button>
+      <button id="tab-quiz" onclick="switchTab('quiz')">一問一答</button>
+      <button id="tab-cat" onclick="switchTab('cat')">カテゴリー</button>
+    </nav>
+    <div class="tools">
+      <label class="switch" title="エレガントモード">
+        <input type="checkbox" id="elegant-toggle" role="switch" aria-label="エレガントモード">
+        <span class="track"></span><span class="switch-label">エレガント</span>
+      </label>
+      <button class="icon" onclick="openSettings()" title="設定" aria-label="設定">
+        <svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+        <span id="api-dot" class="dot"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="api-banner" class="notice hidden">
+    <span>AIで訳・例文を補完するには、Gemini APIキーを設定してください。キーはこのブラウザ内にだけ保存されます。</span>
+    <button class="btn sm primary" onclick="openSettings()">APIキーを設定</button>
+  </div>
+
+  <div id="update-bar" class="notice hidden" role="status">
+    <span>新しいバージョンがあります。単語データは保持されます。</span>
+    <button class="btn sm primary" onclick="location.reload()">今すぐ更新</button>
+  </div>
+
+  <section id="view-list">
+    <div class="toolbar">
+      <input id="search-input" class="field search" type="search" oninput="renderWordList()" placeholder="単語・訳・例文を検索" />
+      <select id="filter-status" class="field" onchange="renderWordList()">
+        <option value="all">すべて</option>
+        <option value="unmastered">未習得</option>
+        <option value="mastered">習得済み</option>
+        <option value="favorite">お気に入り</option>
+      </select>
+      <select id="sort-order" class="field" onchange="renderWordList()" aria-label="並び順">
+        <option value="added">登録順</option>
+        <option value="az">A → Z</option>
+      </select>
+      <button class="btn primary" onclick="openWordModal()">単語を追加</button>
+    </div>
+    <div class="stats">
+      <div><b id="stat-total">0</b><span>登録</span></div>
+      <div><b id="stat-mastered">0</b><span>習得済み</span></div>
+      <div><b id="stat-details">0 / 0</b><span>意味 / 例文</span></div>
+    </div>
+    <p class="muted peek-hint">「意味・例文を表示」をタップすると、単語の日本語訳・例文・例文の日本語訳をまとめて表示／非表示できます。</p>
+    <div id="word-list-container"></div>
+  </section>
+
+  <section id="view-cat" class="hidden">
+    <div id="cat-home">
+      <div class="cat-head">
+        <h2>カテゴリー</h2><span class="grow"></span>
+        <button id="cat-new" class="btn primary" type="button">新規カテゴリー</button>
+      </div>
+      <p class="muted">単語を自由に分類できます。1つの単語を、複数のカテゴリーに登録できます。</p>
+      <div id="cat-list"></div>
+      <div class="cat-foot">
+        <button id="cat-export" class="btn sm" type="button">カテゴリーを書き出し</button>
+        <label class="btn sm" style="cursor:pointer">カテゴリーを読み込み<input id="cat-import" type="file" accept=".json" hidden /></label>
+      </div>
+    </div>
+    <div id="cat-detail" class="hidden">
+      <div class="cat-head">
+        <button id="cat-back" class="btn sm" type="button">← カテゴリー一覧</button>
+      </div>
+      <div class="cat-head" style="margin-bottom:12px">
+        <h2 id="cat-detail-name"></h2><span id="cat-detail-count" class="muted"></span>
+      </div>
+      <div class="toolbar" style="margin-bottom:0">
+        <input id="cat-search" class="field search" type="search" placeholder="このカテゴリー内を検索" />
+        <button id="cat-add-words" class="btn primary" type="button">単語を追加</button>
+      </div>
+      <div class="cat-head" style="margin:12px 0 0;gap:6px">
+        <button id="cat-rename" class="sbtn" type="button">名前を変更</button>
+        <button id="cat-delete" class="sbtn del" type="button">このカテゴリーを削除</button>
+      </div>
+      <div id="cat-word-list"></div>
+    </div>
+  </section>
+
+  <section id="view-quiz" class="hidden">
+    <div id="quiz-setup" class="panel">
+      <h2>一問一答</h2>
+      <p class="muted">英語を見て意味を思い出します。多義語は登録した意味と例文をすべて確認できます。</p>
+      <span class="lbl" style="margin:22px 0 0">出題形式</span>
+      <div class="seg" style="grid-template-columns:repeat(2,1fr);margin:8px 0 0">
+        <label><input type="radio" name="quiz-mode" value="normal" checked><div>通常問題</div></label>
+        <label><input type="radio" name="quiz-mode" value="cloze"><div>例文穴埋め</div></label>
+      </div>
+      <div class="seg">
+        <label><input type="radio" name="quiz-scope" value="all" checked><div>すべて</div></label>
+        <label><input type="radio" name="quiz-scope" value="unmastered"><div>未習得</div></label>
+        <label><input type="radio" name="quiz-scope" value="favorite"><div>お気に入り</div></label>
+      </div>
+      <button class="btn primary" style="width:100%" onclick="startQuizByMode()">スタート</button>
+    </div>
+
+    <div id="quiz-active" class="hidden">
+      <div class="qhead"><span id="quiz-progress">1 / 10</span><button class="link" onclick="exitQuiz()">終了</button></div>
+      <div class="progress"><i id="quiz-bar"></i></div>
+      <div class="panel">
+        <div class="qterm">
+          <p>この意味は？</p>
+          <h3 id="quiz-term"></h3>
+          <button class="spk" onclick="speakText(quizQueue[quizIndex].term)" title="発音" aria-label="発音を聞く"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+        </div>
+        <div id="quiz-reveal-area" class="qbody"><button class="btn primary" onclick="revealQuizAnswer()">答えを見る</button></div>
+        <div id="quiz-answer-area" class="qbody hidden">
+          <div id="quiz-meanings-list" class="meanings"></div>
+          <div class="grade">
+            <button class="btn again" onclick="answerQuiz(false)">もう一度</button>
+            <button class="btn good" onclick="answerQuiz(true)">覚えた</button>
+          </div>
+        </div>
+        <div id="cloze-area">
+          <div class="cloze-q">
+            <p>空欄に入る英単語を選んでください</p>
+            <div id="cloze-sentence" class="cloze-sentence"></div>
+          </div>
+          <div class="cloze-body">
+            <div id="cloze-choices" class="cloze-choices" role="group" aria-label="選択肢"></div>
+            <div id="cloze-feedback" class="cloze-fb hidden" aria-live="polite" style="display:grid;gap:12px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="quiz-result" class="panel done hidden">
+      <h2>おつかれさまでした</h2>
+      <p id="quiz-result-summary" class="muted"></p>
+      <div class="row">
+        <button class="btn" onclick="exitQuiz()">設定に戻る</button>
+        <button class="btn primary" onclick="startQuizByMode()">もう一度</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Word dialog -->
+<dialog id="word-modal">
+  <div class="d-head"><h3 id="modal-title">単語を追加</h3><button class="icon" onclick="closeDlg('word-modal')" aria-label="閉じる">✕</button></div>
+  <div class="d-body">
+    <input type="hidden" id="edit-word-id" />
+    <div>
+      <label class="lbl" for="input-term">英単語・英熟語</label>
+      <div class="row2">
+        <input id="input-term" class="field" type="text" placeholder="take off / run / address" style="font-weight:600" />
+        <button type="button" id="btn-ai-assist" class="btn" onclick="runAiComplementInForm()">AIで補完</button>
+      </div>
+      <p class="muted" style="margin-top:8px;font-size:.8rem">訳や例文が空欄のまま保存すると、AIが多義語の意味と例文を補います。入力済みの内容は変更されません。</p>
+    </div>
+    <div>
+      <div class="mb-top" style="margin-bottom:8px"><span class="lbl" style="margin:0">意味と例文</span><button type="button" class="link accent" onclick="addMeaningBlock()">意味を追加</button></div>
+      <div id="meanings-editor-container"></div>
+    </div>
+  </div>
+  <div class="d-foot">
+    <button class="btn" onclick="closeDlg('word-modal')">キャンセル</button>
+    <button id="btn-save-word" class="btn primary" onclick="saveWord()">保存</button>
+  </div>
+</dialog>
+
+<!-- Settings dialog -->
+<dialog id="settings-modal" style="max-width:460px">
+  <div class="d-head"><h3>設定</h3><button class="icon" onclick="closeDlg('settings-modal')" aria-label="閉じる">✕</button></div>
+  <div class="d-body">
+    <div>
+      <label class="lbl" for="input-api-key">Gemini APIキー</label>
+      <input id="input-api-key" class="field" type="password" placeholder="AIzaSy..." autocomplete="off" />
+    </div>
+    <p class="muted" style="font-size:.8rem;margin-top:-8px">AIモデル：gemini-3.1-flash-lite（固定）</p>
+    <div>
+      <label class="lbl" for="tts-voice">読み上げ音声（英語）</label>
+      <div class="row2">
+        <select id="tts-voice" class="field"><option value="">自動（おすすめ）</option></select>
+        <button id="tts-test" class="btn" type="button" style="flex:none">試し聞き</button>
+      </div>
+      <p class="muted" style="margin-top:6px;font-size:.78rem">端末にある英語音声から、自然な声を自動で選びます。変更したい場合はここで選べます。</p>
+    </div>
+    <div>
+      <span class="lbl">バックアップ（JSON）</span>
+      <div class="row2">
+        <button class="btn" style="flex:1" onclick="exportData()">書き出し</button>
+        <label class="btn" style="flex:1;cursor:pointer">読み込み<input type="file" accept=".json" onchange="importData(event)" hidden /></label>
+      </div>
+    </div>
+  </div>
+  <div class="d-body" style="padding-top:0">
+    <div>
+      <span class="lbl">アプリの更新</span>
+      <button class="btn" style="width:100%" onclick="checkUpdate(true)">更新を確認</button>
+      <p class="muted" style="margin-top:6px;font-size:.78rem">新しいバージョンは自動で確認して反映します。単語データは消えません。</p>
+    </div>
+  </div>
+  <div class="d-foot">
+    <button class="btn" onclick="closeDlg('settings-modal')">閉じる</button>
+    <button class="btn primary" onclick="saveSettings()">保存</button>
+  </div>
+</dialog>
+
+<!-- Category dialogs -->
+<dialog id="cat-name-modal" style="max-width:440px">
+  <div class="d-head"><h3 id="cat-name-title">新規カテゴリー</h3><button class="icon" onclick="closeDlg('cat-name-modal')" aria-label="閉じる">✕</button></div>
+  <div class="d-body">
+    <div>
+      <label class="lbl" for="cat-name-input">カテゴリー名</label>
+      <input id="cat-name-input" class="field" type="text" maxlength="40" placeholder="例：紛らわしい単語" autocomplete="off" style="font-size:16px" />
+    </div>
+  </div>
+  <div class="d-foot">
+    <button class="btn" onclick="closeDlg('cat-name-modal')">キャンセル</button>
+    <button id="cat-name-save" class="btn primary" type="button">保存</button>
+  </div>
+</dialog>
+
+<dialog id="cat-picker-modal">
+  <div class="d-head"><h3 id="cat-picker-title">単語を追加</h3><button class="icon" onclick="closeDlg('cat-picker-modal')" aria-label="閉じる">✕</button></div>
+  <div class="d-body" style="padding-bottom:0;overflow:visible;gap:12px">
+    <input id="cat-picker-search" class="field" type="search" placeholder="単語・意味で検索" style="font-size:16px" />
+    <div class="pick-tools">
+      <button id="cat-pick-all" class="sbtn" type="button">表示中をすべて選択</button>
+      <button id="cat-pick-none" class="sbtn" type="button">選択をすべて解除</button>
+      <span id="cat-pick-count" class="muted"></span>
+    </div>
+  </div>
+  <div class="d-body scroll"><div id="cat-picker-list"></div></div>
+  <div class="d-foot">
+    <button class="btn" onclick="closeDlg('cat-picker-modal')">キャンセル</button>
+    <button id="cat-pick-save" class="btn primary" type="button">追加</button>
+  </div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = 'lexinote_words_v1';
+const API_KEY_STORAGE = 'lexinote_gemini_api_key';
+const THEME_KEY = 'lexinote_theme';
+const AI_MODEL = 'gemini-3.1-flash-lite'; // AIモデルは固定
+const SPK = '<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+let words = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+if (!words) {
+  words = [{
+    id: 'sample-1', term: 'take off', mastered: false, favorite: true,
+    meanings: [
+      { pos: '句動詞', meaning: '（飛行機が）離陸する', isAiMeaning: false, examples: [{ en: 'The plane took off on time despite the rain.', ja: '雨にもかかわらず、飛行機は定刻通りに離陸した。', isAi: false }] },
+      { pos: '句動詞', meaning: '（服・靴などを）脱ぐ', isAiMeaning: true, examples: [
+        { en: 'Please take off your shoes before entering the room.', ja: '部屋に入る前に靴を脱いでください。', isAi: true },
+        { en: 'He took off his heavy coat and sat down.', ja: '彼は重いコートを脱いで腰を下ろした。', isAi: false }] },
+      { pos: '句動詞', meaning: '（事業・製品などが）急に軌道に乗る', isAiMeaning: true, examples: [{ en: 'Her new business really took off this year.', ja: '彼女の新しいビジネスは今年大きく軌道に乗った。', isAi: true }] }
+    ]
+  }];
+  saveWords();
+}
+function saveWords() { localStorage.setItem(STORAGE_KEY, JSON.stringify(words)); }
+const getApiKey = () => localStorage.getItem(API_KEY_STORAGE) || '';
+
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 5000);
+}
+function updateApiStatusUI() {
+  const has = !!getApiKey().trim();
+  $('api-banner').classList.toggle('hidden', has);
+  $('api-dot').classList.toggle('ok', has);
+}
+
+// --- THEME ---
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $('elegant-toggle').checked = t === 'elegant';
+  localStorage.setItem(THEME_KEY, t);
+}
+$('elegant-toggle').addEventListener('change', e => applyTheme(e.target.checked ? 'elegant' : 'standard'));
+
+// --- SPEECH ---
+function speakText(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = 0.95;
+  speechSynthesis.speak(u);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-speak]');
+  if (b) speakText(b.dataset.speak);
+});
+
+// --- NAV ---
+function switchTab(tab) {
+  const isList = tab === 'list';
+  $('view-list').classList.toggle('hidden', !isList);
+  $('view-quiz').classList.toggle('hidden', isList);
+  $('tab-list').classList.toggle('on', isList);
+  $('tab-quiz').classList.toggle('on', !isList);
+  if (isList) renderWordList();
+}
+
+// --- RENDER ---
+function meaningsHtml(w) {
+  return w.meanings.map((m, i) => `
+    <div class="m">
+      <div class="m-h">
+        <span class="m-n">${i + 1}</span>
+        ${m.pos ? `<span class="pos">${escapeHtml(m.pos)}</span>` : ''}
+        <span class="m-t">${escapeHtml(m.meaning)}</span>
+        ${m.isAiMeaning ? '<span class="bdg ai">AI訳</span>' : '<span class="bdg man">手動</span>'}
+      </div>
+      ${(m.examples || []).length ? `<div class="exs">${m.examples.map(ex => `
+        <div class="ex ${ex.isAi ? 'is-ai' : ''}">
+          <p class="en">${escapeHtml(ex.en)}<button class="spk" data-speak="${escapeAttr(ex.en)}" aria-label="例文を聞く" style="width:22px;height:22px">${SPK}</button>${ex.isAi ? '<span class="ai-ex">[AI例文]</span>' : ''}</p>
+          <p class="ja">${escapeHtml(ex.ja)}</p>
+        </div>`).join('')}</div>` : ''}
+    </div>`).join('');
+}
+
+function renderWordList() {
+  const query = $('search-input').value.trim().toLowerCase();
+  const filter = $('filter-status').value;
+  let nm = 0, ne = 0;
+  words.forEach(w => { nm += w.meanings.length; w.meanings.forEach(m => ne += (m.examples || []).length); });
+  $('stat-total').textContent = words.length;
+  $('stat-mastered').textContent = words.filter(w => w.mastered).length;
+  $('stat-details').textContent = `${nm} / ${ne}`;
+
+  const list = words.filter(w => {
+    if (filter === 'unmastered' && w.mastered) return false;
+    if (filter === 'mastered' && !w.mastered) return false;
+    if (filter === 'favorite' && !w.favorite) return false;
+    if (!query) return true;
+    return w.term.toLowerCase().includes(query) || w.meanings.some(m =>
+      (m.meaning || '').toLowerCase().includes(query) ||
+      (m.examples || []).some(ex => (ex.en || '').toLowerCase().includes(query) || (ex.ja || '').toLowerCase().includes(query)));
+  });
+
+  if (typeof sortWordList === 'function') sortWordList(list);
+  $('word-list-container').innerHTML = list.length === 0
+    ? '<div class="empty">該当する単語がありません。「単語を追加」から登録できます。</div>'
+    : list.map(entryHtml).join('');
+}
+
+function entryHtml(w) {
+  return `
+    <article class="entry" data-id="${w.id}">
+      <div class="entry-head">
+        <button class="star ${w.favorite ? 'on' : ''}" onclick="toggleFavorite('${w.id}')" aria-label="お気に入り" aria-pressed="${!!w.favorite}">${w.favorite ? '★' : '☆'}</button>
+        <h3 class="term">${escapeHtml(w.term)}</h3>
+        <button class="spk" data-speak="${escapeAttr(w.term)}" aria-label="発音を聞く">${SPK}</button>
+        ${w.meanings.length > 1 ? `<span class="tag">多義語 ${w.meanings.length}</span>` : ''}
+        <div class="actions">
+          <button class="sbtn ${w.mastered ? 'ok' : ''}" onclick="toggleMastered('${w.id}')">${w.mastered ? '✓ 習得済み' : '未習得'}</button>
+          <button id="ai-card-btn-${w.id}" class="sbtn ai-btn" onclick="complementExistingWord('${w.id}')" title="不足している意味・例文をAIで補う">AI補完</button>
+          <button class="sbtn" onclick="openWordModal('${w.id}')">編集 / 例文追加</button>
+          <button class="sbtn del" onclick="deleteWord('${w.id}')" title="削除">削除</button>
+        </div>
+      </div>
+      <div class="meanings">${meaningsHtml(w)}</div>
+    </article>`;
+}
+
+function toggleMastered(id) { const w = words.find(x => x.id === id); if (w) { w.mastered = !w.mastered; saveWords(); renderWordList(); } }
+function toggleFavorite(id) { const w = words.find(x => x.id === id); if (w) { w.favorite = !w.favorite; saveWords(); renderWordList(); } }
+function deleteWord(id) {
+  if (!confirm('この単語を削除しますか？')) return;
+  words = words.filter(x => x.id !== id); saveWords(); renderWordList();
+}
+
+// --- GEMINI ---
+async function callGeminiForWord(term, existingMeanings) {
+  const apiKey = getApiKey().trim();
+  if (!apiKey) throw new Error('Gemini APIキーが未設定です。右上の設定から入力してください。');
+  const existing = (existingMeanings || []).filter(m => m.meaning && m.meaning.trim() !== '');
+
+  const prompt = `あなたは優秀な英語辞書・学習アシスタントです。
+対象の英単語・英熟語: "${term}"
+
+以下のルールに厳密に従ってJSONのみを出力してください（Markdownのコードブロックや説明文は不要です）。
+
+【ルール】
+1. ユーザー登録済みの意味リスト:
+${JSON.stringify(existing, null, 2)}
+
+2. 日本語訳の扱い:
+- 登録済みの意味がある場合は、それらの意味・品詞（pos）・既存例文（examples）を**一切変更・削除せずそのまま保持**してください。
+- さらに "${term}" に他にも重要な意味（多義語としての別の意味）があれば、未登録の主要な意味を追加してください（合計で最大4〜5個程度）。
+- 登録済みの意味が0件の場合は、"${term}" の主要な日本語訳をすべて（多義語なら意味ごとに分けて）登録してください。
+
+3. 例文の扱い:
+- **すべての意味について、最低1つ以上の自然な例文（en: 英文, ja: 日本語訳）が紐づいている状態**にしてください。
+- すでに例文がある意味には新しい例文を足さず、既存の例文をそのまま保持してください。
+- 例文が0個の意味には、その意味のニュアンスがよく伝わる自然な例文を**1つ**作成してください（isAi: true）。
+
+【出力JSONスキーマ】
+{
+  "meanings": [
+    {
+      "pos": "品詞（例: 動詞, 名詞, 形容詞, 句動詞 など）",
+      "meaning": "日本語訳",
+      "isAiMeaning": true または false（ユーザー登録済みの意味ならfalse、AIが追加した意味ならtrue）,
+      "examples": [
+        { "en": "英語の例文", "ja": "例文の日本語訳", "isAi": true または false（既存の例文ならfalse、AI生成ならtrue） }
+      ]
+    }
+  ]
+}`;
+
+  const body = JSON.stringify({
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: { responseMimeType: 'application/json' }
+  });
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+    body
+  });
+  if (!res.ok) {
+    let detail = '';
+    try { detail = (await res.json()).error?.message || ''; } catch {}
+    const hint = res.status === 429 ? '無料枠の上限に達した可能性があります。しばらく待ってからお試しください。\n'
+      : res.status === 404 ? `モデル「${AI_MODEL}」が利用できません。\n` : '';
+    throw new Error(`APIエラー (${res.status})\n${hint}${detail.slice(0, 160)}`);
+  }
+
+  const data = await res.json();
+  const raw = (data?.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+  if (!raw) throw new Error('AIからの応答が空でした。');
+  let parsed;
+  try { parsed = JSON.parse(raw.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, '')); }
+  catch { throw new Error('AIの応答を読み取れませんでした。もう一度お試しください。'); }
+  if (!Array.isArray(parsed.meanings)) throw new Error('AIの応答形式が不正です。');
+  return parsed.meanings;
+}
+
+async function complementExistingWord(id) {
+  const w = words.find(x => x.id === id);
+  if (!w) return;
+  const btn = $(`ai-card-btn-${id}`);
+  const orig = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+  try {
+    w.meanings = await callGeminiForWord(w.term, w.meanings);
+    saveWords(); renderWordList();
+  } catch (e) {
+    toast(e.message);
+    btn.disabled = false; btn.innerHTML = orig;
+  }
+}
+
+// --- WORD DIALOG ---
+function openWordModal(id = null) {
+  $('edit-word-id').value = id || '';
+  $('meanings-editor-container').innerHTML = '';
+  if (id) {
+    const w = words.find(x => x.id === id);
+    $('modal-title').textContent = '単語を編集';
+    $('input-term').value = w.term;
+    w.meanings.forEach(m => addMeaningBlock(m));
+  } else {
+    $('modal-title').textContent = '単語を追加';
+    $('input-term').value = '';
+    addMeaningBlock();
+  }
+  $('word-modal').showModal();
+}
+function closeDlg(id) { $(id).close(); }
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+
+function addMeaningBlock(data = null) {
+  const block = document.createElement('div');
+  block.className = 'meaning-block mb';
+  block.dataset.isAiMeaning = data?.isAiMeaning ? 'true' : 'false';
+  const examples = data?.examples?.length ? data.examples : [{ en: '', ja: '', isAi: false }];
+  block.innerHTML = `
+    <div class="mb-top">
+      <span class="lbl mb-title" style="margin:0;font-weight:600;color:var(--ink)"></span>
+      <button type="button" class="link danger" onclick="this.closest('.meaning-block').remove()">この意味を削除</button>
+    </div>
+    <div class="mb-grid">
+      <input type="text" class="field input-pos" placeholder="品詞（動詞・句動詞など）" value="${escapeAttr(data?.pos || '')}" />
+      <input type="text" class="field input-meaning" placeholder="日本語訳（空欄ならAIが登録）" value="${escapeAttr(data?.meaning || '')}" style="font-weight:600" />
+    </div>
+    <div>
+      <div class="mb-top"><span class="lbl" style="margin:0">例文</span><button type="button" class="link accent" onclick="addExampleRow(this.closest('.meaning-block').querySelector('.examples-list'))">例文を追加</button></div>
+      <div class="examples-list"></div>
+    </div>`;
+  $('meanings-editor-container').appendChild(block);
+  const list = block.querySelector('.examples-list');
+  examples.forEach(ex => addExampleRow(list, ex));
+}
+
+function addExampleRow(listEl, ex = null) {
+  const row = document.createElement('div');
+  row.className = 'example-row erow';
+  row.dataset.isAi = ex?.isAi ? 'true' : 'false';
+  row.innerHTML = `
+    <div class="erow-top">
+      <input type="text" class="input-ex-en" placeholder="英文（I run every morning.）" value="${escapeAttr(ex?.en || '')}" style="font-weight:500" />
+      <button type="button" class="link danger" onclick="this.closest('.example-row').remove()" aria-label="例文を削除">✕</button>
+    </div>
+    <input type="text" class="input-ex-ja ja-in" placeholder="和訳（私は毎朝走ります。）" value="${escapeAttr(ex?.ja || '')}" />`;
+  listEl.appendChild(row);
+}
+
+function collectFormMeanings() {
+  const result = [];
+  document.querySelectorAll('#meanings-editor-container .meaning-block').forEach(b => {
+    const pos = b.querySelector('.input-pos').value.trim();
+    const meaning = b.querySelector('.input-meaning').value.trim();
+    const examples = [];
+    b.querySelectorAll('.example-row').forEach(r => {
+      const en = r.querySelector('.input-ex-en').value.trim();
+      const ja = r.querySelector('.input-ex-ja').value.trim();
+      if (en || ja) examples.push({ en, ja, isAi: r.dataset.isAi === 'true' });
+    });
+    if (meaning || examples.length) result.push({ pos, meaning, isAiMeaning: b.dataset.isAiMeaning === 'true', examples });
+  });
+  return result;
+}
+
+async function runAiComplementInForm() {
+  const term = $('input-term').value.trim();
+  if (!term) { toast('先に英単語・英熟語を入力してください。'); return; }
+  const btn = $('btn-ai-assist');
+  const orig = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>生成中';
+  try {
+    const result = await callGeminiForWord(term, collectFormMeanings());
+    $('meanings-editor-container').innerHTML = '';
+    result.forEach(m => addMeaningBlock(m));
+  } catch (e) { toast(e.message); }
+  finally { btn.disabled = false; btn.innerHTML = orig; }
+}
+
+async function saveWord() {
+  const term = $('input-term').value.trim();
+  if (!term) { toast('英単語・英熟語を入力してください。'); return; }
+  const editId = $('edit-word-id').value;
+  let meanings = collectFormMeanings();
+  const needsAi = meanings.length === 0 || meanings.some(m => !m.meaning || !m.examples || m.examples.length === 0);
+  const btn = $('btn-save-word');
+  const orig = btn.innerHTML;
+
+  if (needsAi) {
+    if (!getApiKey().trim()) {
+      if (meanings.length === 0) { toast('日本語訳が未入力です。APIキーを設定するか、訳を入力してください。'); return; }
+    } else {
+      btn.disabled = true; btn.innerHTML = '<span class="spin"></span>AIが補完中';
+      try { meanings = await callGeminiForWord(term, meanings); }
+      catch (e) { toast('AI補完に失敗しました。\n' + e.message); btn.disabled = false; btn.innerHTML = orig; return; }
+    }
+  }
+
+  if (editId) {
+    const w = words.find(x => x.id === editId);
+    if (w) { w.term = term; w.meanings = meanings; }
+  } else {
+    words.unshift({ id: 'w-' + Date.now(), term, mastered: false, favorite: false, meanings });
+  }
+  saveWords();
+  btn.disabled = false; btn.innerHTML = orig;
+  closeDlg('word-modal');
+  renderWordList();
+}
+
+// --- QUIZ ---
+let quizQueue = [], quizIndex = 0, quizCorrectCount = 0;
+
+function startQuiz() {
+  const scope = document.querySelector('input[name="quiz-scope"]:checked').value;
+  let pool = [...words];
+  if (scope === 'unmastered') pool = pool.filter(w => !w.mastered);
+  if (scope === 'favorite') pool = pool.filter(w => w.favorite);
+  if (pool.length === 0) { toast('条件に合う単語がありません。'); return; }
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  quizQueue = pool; quizIndex = 0; quizCorrectCount = 0;
+  $('quiz-setup').classList.add('hidden');
+  $('quiz-result').classList.add('hidden');
+  $('quiz-active').classList.remove('hidden');
+  showQuizQuestion();
+}
+
+function showQuizQuestion() {
+  $('quiz-progress').textContent = `${quizIndex + 1} / ${quizQueue.length}`;
+  $('quiz-bar').style.width = `${(quizIndex / quizQueue.length) * 100}%`;
+  $('quiz-term').textContent = quizQueue[quizIndex].term;
+  $('quiz-reveal-area').classList.remove('hidden');
+  $('quiz-answer-area').classList.add('hidden');
+}
+
+function revealQuizAnswer() {
+  $('quiz-meanings-list').innerHTML = meaningsHtml(quizQueue[quizIndex]);
+  $('quiz-reveal-area').classList.add('hidden');
+  $('quiz-answer-area').classList.remove('hidden');
+}
+
+function answerQuiz(remembered) {
+  const target = words.find(w => w.id === quizQueue[quizIndex].id);
+  if (target) { target.mastered = remembered; saveWords(); }
+  if (remembered) quizCorrectCount++;
+  quizIndex++;
+  if (quizIndex < quizQueue.length) {
+    showQuizQuestion();
+  } else {
+    $('quiz-active').classList.add('hidden');
+    $('quiz-result').classList.remove('hidden');
+    $('quiz-result-summary').textContent = `${quizQueue.length}問中 ${quizCorrectCount}問を「覚えた」として記録しました。`;
+  }
+}
+
+function exitQuiz() {
+  $('quiz-active').classList.add('hidden');
+  $('quiz-result').classList.add('hidden');
+  $('quiz-setup').classList.remove('hidden');
+}
+
+// --- SETTINGS ---
+function openSettings() {
+  $('input-api-key').value = getApiKey();
+  $('settings-modal').showModal();
+}
+function saveSettings() {
+  localStorage.setItem(API_KEY_STORAGE, $('input-api-key').value.trim());
+  updateApiStatusUI();
+  closeDlg('settings-modal');
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify(words, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `regalia-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!Array.isArray(imported)) throw new Error('format');
+      words = imported; saveWords(); renderWordList();
+      closeDlg('settings-modal'); toast('データを読み込みました。');
+    } catch { toast('JSONファイルの読み込みに失敗しました。'); }
+  };
+  reader.readAsText(file);
+}
+
+// --- UTILS ---
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function escapeAttr(s) { return escapeHtml(s).replace(/'/g, '&#39;'); }
+
+// --- AUTO UPDATE ---
+// 自分自身(index.html)を定期的に取得し、内容が変わっていたら再読み込みする。
+// データはlocalStorageにあるので失われない。ダイアログ表示中・クイズ中は中断せず、更新バーで知らせる。
+let baselineHtml = null, lastCheck = 0;
+const canSelfCheck = /^https?:$/.test(location.protocol);
+const isBusy = () => !!document.querySelector('dialog[open]') || !$('quiz-active').classList.contains('hidden');
+async function checkUpdate(manual = false) {
+  if (!canSelfCheck) {
+    if (manual) toast('ファイルを直接開いている場合は自動更新できません。Webサーバー経由で開くと有効になります。');
+    return;
+  }
+  if (!manual && Date.now() - lastCheck < 30000) return;
+  lastCheck = Date.now();
+  try {
+    const r = await fetch(location.href.split('#')[0].split('?')[0] + '?_=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const html = await r.text();
+    if (baselineHtml === null || html === baselineHtml) {
+      baselineHtml = baselineHtml ?? html;
+      if (manual) toast('最新のバージョンです。');
+      return;
+    }
+    if (manual || !isBusy()) location.reload();
+    else $('update-bar').classList.remove('hidden');
+  } catch { if (manual) toast('更新を確認できませんでした。'); }
+}
+setInterval(() => checkUpdate(), 5 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+window.addEventListener('focus', () => checkUpdate());
+
+// --- INIT ---
+$('elegant-toggle').checked = document.documentElement.dataset.theme === 'elegant';
+updateApiStatusUI();
+renderWordList();
+checkUpdate();
+</script>
+<script id="features-js">
+/* ===== Added features: A-Z sort (view only), tap-to-toggle examples / Japanese translations, cloze quiz mode =====
+   None of these write to the word data. Sort preference uses its own key (regalia_sort_v1). */
+(function(){
+  'use strict';
+
+  /* ---------- A-Z sort (display order only; `words` is never reordered or modified) ---------- */
+  var SORT_KEY = 'regalia_sort_v1';
+  var sortSel = $('sort-order');
+  try { var sv = localStorage.getItem(SORT_KEY); if (sv === 'az' || sv === 'added') sortSel.value = sv; } catch(e){}
+  sortSel.addEventListener('change', function(){ try { localStorage.setItem(SORT_KEY, sortSel.value); } catch(e){} });
+  var sortKey = function(w){ return String(w.term || '').trim().toLowerCase().replace(/^[\s"'\u201c\u201d\u2018\u2019(\[\-\u2013\u2014]+/, ''); };
+  window.sortWordList = function(list){            // called by renderWordList on its own filtered copy
+    if (sortSel.value === 'az') list.sort(function(a, b){ return sortKey(a).localeCompare(sortKey(b), 'en', { sensitivity: 'base' }); });
+    return list;
+  };
+
+  /* ---------- one button per word: show / hide [Japanese meaning + examples + example translations] together.
+       Display state only (in memory); stored data is never touched. The English word is always visible. ---------- */
+  var listEl = $('word-list-container');
+  var openIds = new Set();
+  var LABEL_OFF = '意味・例文を表示', LABEL_ON = '非表示にする';
+  function storedMissingJa(id){
+    var w = words.find(function(x){ return String(x.id) === id; });
+    if (!w) return 0;
+    var n = 0;
+    (w.meanings || []).forEach(function(m){ (m.examples || []).forEach(function(ex){ if (ex && ex.en && !String(ex.ja || '').trim()) n++; }); });
+    return n;
+  }
+  function paint(en, on){
+    en.classList.toggle('open', on);
+    var b = en.querySelector('.view-toggle');
+    if (b) { b.textContent = on ? LABEL_ON : LABEL_OFF; b.classList.toggle('on', on); b.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+  }
+  function decorate(){ decorateBox(listEl); decorateBox($('cat-word-list')); }
+  function decorateBox(listEl){
+    listEl.querySelectorAll('.entry').forEach(function(en, idx){
+      var id = en.getAttribute('data-id') || ('#' + idx);
+      en.setAttribute('data-key', id);
+      if (en.querySelector('.view-toggle')) { paint(en, openIds.has(id)); return; }
+      var head = en.querySelector('.entry-head'); if (!head) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'sbtn view-toggle';
+      b.setAttribute('aria-label', '単語の日本語訳・例文・例文訳の表示切り替え');
+      var spk = head.querySelector('.spk');
+      if (spk) spk.insertAdjacentElement('afterend', b); else head.appendChild(b);
+      if (storedMissingJa(id) > 0) {                 // some example has no translation saved: offer to recreate it (never overwrites)
+        var g = document.createElement('button');
+        g.type = 'button'; g.className = 'sbtn ja-gen'; g.textContent = '未登録の日本語訳をAIで作成';
+        var ms = en.querySelector('.meanings'); if (ms) ms.appendChild(g);
+      }
+      paint(en, openIds.has(id));
+    });
+  }
+  window.decorateEntries = decorate;
+  var origRender = window.renderWordList;
+  window.renderWordList = function(){ var r = origRender.apply(this, arguments); decorate(); return r; };
+
+  function onBoxClick(e){
+    var tg = e.target.closest && e.target.closest('.view-toggle');
+    if (tg) {
+      var en = tg.closest('.entry'), id = en.getAttribute('data-key');
+      var on = !openIds.has(id);
+      if (on) openIds.add(id); else openIds.delete(id);
+      paint(en, on);
+      return;
+    }
+    var gen = e.target.closest && e.target.closest('.ja-gen');
+    if (gen) createMissingJa(gen.closest('.entry').getAttribute('data-key'), gen);
+  }
+  listEl.addEventListener('click', onBoxClick);
+  $('cat-word-list').addEventListener('click', onBoxClick);
+
+  /* Recreate ONLY the missing Japanese translations (empty `ja`) of a word's examples with the existing Gemini setup.
+     Existing translations are never touched; examples are matched to their translation by index. */
+  var genBusy = false;
+  async function createMissingJa(id, btn){
+    if (genBusy) return;
+    var w = words.find(function(x){ return String(x.id) === id; }); if (!w) return;
+    var apiKey = (typeof getApiKey === 'function' ? getApiKey() : '').trim();
+    if (!apiKey) { toast('日本語訳をAIで作成するには、設定でGemini APIキーを登録してください。'); return; }
+    var todo = [];
+    (w.meanings || []).forEach(function(m, mi){ (m.examples || []).forEach(function(ex, ei){ if (ex && ex.en && !String(ex.ja || '').trim()) todo.push({ k: mi + ':' + ei, mi: mi, ei: ei, en: ex.en }); }); });
+    if (!todo.length) return;
+    genBusy = true; if (btn) { btn.disabled = true; btn.textContent = '作成中…'; }
+    try {
+      var prompt = '次の英語の例文それぞれについて、自然で正確な日本語訳を作成してください。英文の意味を変えず、省略や追加をしないでください。JSONのみを出力し、Markdownのコードブロックや説明文は不要です。\n\n' +
+        '対象の英単語・英熟語: "' + w.term + '"\n【例文リスト】\n' + JSON.stringify(todo.map(function(t){ return { k: t.k, en: t.en }; })) +
+        '\n\n【出力JSONスキーマ】\n{ "items": [ { "k": "例文リストのk(そのまま)", "ja": "日本語訳" } ] }';
+      var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + AI_MODEL + ':generateContent', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
+      });
+      if (!res.ok) throw new Error('APIエラー (' + res.status + ')');
+      var data = await res.json();
+      var raw = ((data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [])
+        .filter(function(p){ return !p.thought; }).map(function(p){ return p.text || ''; }).join('');
+      var parsed = JSON.parse(raw.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, ''));
+      var fixed = 0;
+      (parsed.items || []).forEach(function(it){
+        var t = todo.find(function(x){ return x.k === it.k; });
+        if (!t || typeof it.ja !== 'string' || !it.ja.trim()) return;
+        var ex = w.meanings[t.mi].examples[t.ei];
+        if (ex && ex.en === t.en && !String(ex.ja || '').trim()) { ex.ja = it.ja.trim(); fixed++; }   // only fills empty slots, matched to its own sentence
+      });
+      if (fixed) { saveWords(); renderWordList(); toast('日本語訳を' + fixed + '件作成しました。'); }
+      else toast('日本語訳を作成できませんでした。');
+    } catch (e) { toast('日本語訳の作成に失敗しました。\n' + (e && e.message ? String(e.message).slice(0, 100) : '')); }
+    finally { genBusy = false; renderWordList(); }
+  }
+
+  /* ---------- cloze (fill-in-the-blank) quiz ---------- */
+  var cQueue = [], cIndex = 0, cCorrect = 0, cDone = false;
+  var isLetter = function(ch){ return !!ch && /[\p{L}\p{N}]/u.test(ch); };
+  var norm = function(s){ return String(s || '').normalize('NFKC').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase(); };
+
+  /* positions where the registered term appears as exactly the same word(s) (no other inflection, not inside another word) */
+  function occurrences(en, term){
+    var out = [], t = String(term || '').trim().toLowerCase(), low = en.toLowerCase();
+    if (!t || low.length !== en.length) return out;
+    var from = 0, i;
+    while ((i = low.indexOf(t, from)) !== -1) {
+      var b = en[i - 1], b2 = en[i - 2], a = en[i + t.length], a2 = en[i + t.length + 1];
+      var ok = !isLetter(b) && !isLetter(a);
+      if (ok && (a === "'" || a === '\u2019') && isLetter(a2) && a2 !== 's' && a2 !== 'S') ok = false;   // can't, don't ...
+      if (ok && a === '-' && isLetter(a2)) ok = false;                                                   // compound words
+      if (ok && b === '-' && isLetter(b2)) ok = false;
+      if (ok) out.push(i);
+      from = i + 1;
+    }
+    return out;
+  }
+  function candidatesOf(w){
+    var res = [];
+    (w.meanings || []).forEach(function(m){
+      (m.examples || []).forEach(function(ex){
+        var en = ex && ex.en ? String(ex.en) : '';
+        if (!en.trim()) return;
+        var occ = occurrences(en, w.term);
+        if (!occ.length) return;
+        var pos = occ.find(function(p){ return p > 0; });           // prefer a mid-sentence spot over a capitalised start
+        res.push({ w: w, m: m, en: en, ja: ex.ja || '', start: pos !== undefined ? pos : occ[0], len: String(w.term).trim().length });
+      });
+    });
+    return res;
+  }
+
+  /* ----- 4-choice builder: 1 correct + 3 distractors taken from the registered words ----- */
+  function posClass(p){
+    p = String(p || '');
+    var map = [['動詞','V'],['名詞','N'],['形容詞','A'],['副詞','D'],['前置詞','P'],['接続詞','C']];
+    for (var i = 0; i < map.length; i++) if (p.indexOf(map[i][0]) >= 0) return map[i][1];
+    return p.trim() || '?';
+  }
+  function posSet(w){ var o = {}; (w.meanings || []).forEach(function(m){ o[posClass(m.pos)] = 1; }); return o; }
+  function meaningTokens(w){
+    var out = [];
+    (w.meanings || []).forEach(function(m){
+      String(m.meaning || '').replace(/[（(][^）)]*[）)]/g, '').split(/[、,，・\/／;；\s〜~]+/).forEach(function(t){
+        t = t.trim().replace(/(される|する|な|の|に|的)$/, '');
+        if (t.length >= 2) out.push(t);
+      });
+    });
+    return out;
+  }
+  var related = function(a, b){ return a === b || (Math.min(a.length, b.length) >= 2 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0)); };
+  /* a word is rejected as a distractor when it could plausibly also fit the blank (same stem, synonym, already in the sentence ...) */
+  function badDistractor(d, q, ctok){
+    var dt = String(d.term || '').trim().toLowerCase(), ct = String(q.w.term).trim().toLowerCase();
+    if (!dt || d.id === q.w.id || dt === ct) return true;
+    if (dt.indexOf(ct) >= 0 || ct.indexOf(dt) >= 0) return true;
+    if (occurrences(q.en, d.term).length) return true;
+    var n = Math.min(5, dt.length, ct.length);
+    if (n >= 4 && dt.slice(0, n) === ct.slice(0, n)) return true;
+    var dtok = meaningTokens(d), ja = String(q.ja || '');
+    for (var i = 0; i < dtok.length; i++) {
+      if (ja && ja.indexOf(dtok[i]) >= 0) return true;
+      for (var j = 0; j < ctok.length; j++) if (related(dtok[i], ctok[j])) return true;
+    }
+    return false;
+  }
+  function shuffle(a){ for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function buildChoices(q){
+    var ctok = meaningTokens(q.w), cpos = posSet(q.w), cwc = String(q.w.term).trim().split(/\s+/).length, clen = String(q.w.term).trim().length;
+    var scored = [];
+    words.forEach(function(d){
+      if (badDistractor(d, q, ctok)) return;
+      var sc = Math.random() * 1.5, dp = posSet(d);
+      if (Object.keys(dp).some(function(k){ return cpos[k]; })) sc += 3;                 // same part of speech
+      if (String(d.term).trim().split(/\s+/).length === cwc) sc += 2;                  // same number of words (word vs phrase)
+      if (Math.abs(String(d.term).trim().length - clen) <= 3) sc += 1;                  // similar length
+      scored.push({ w: d, sc: sc });
+    });
+    scored.sort(function(a, b){ return b.sc - a.sc; });
+    var seen = {}; seen[String(q.w.term).trim().toLowerCase()] = 1;
+    var picks = [];
+    for (var i = 0; i < scored.length && picks.length < 3; i++) {
+      var key = String(scored[i].w.term).trim().toLowerCase();
+      if (seen[key]) continue;
+      seen[key] = 1; picks.push(scored[i].w);
+    }
+    if (picks.length < 3) return null;                                                   // cannot make a fair 4-choice question
+    var cap = q.start === 0;                                                             // blank at sentence start => capitalise every option
+    var fmt = function(t){ t = String(t).trim(); return cap ? t.charAt(0).toUpperCase() + t.slice(1) : t; };
+    var list = [{ text: fmt(q.w.term), correct: true }].concat(picks.map(function(w){ return { text: fmt(w.term), correct: false }; }));
+    return shuffle(list);
+  }
+
+  function startCloze(){
+    var scope = document.querySelector('input[name="quiz-scope"]:checked').value;
+    if (words.length < 4) { toast('4択問題には、登録単語が4語以上必要です。'); return; }
+    var pool = words.filter(function(w){ return scope === 'unmastered' ? !w.mastered : scope === 'favorite' ? !!w.favorite : true; });
+    var qs = [];
+    pool.forEach(function(w){
+      var c = candidatesOf(w); if (!c.length) return;
+      shuffle(c);
+      for (var i = 0; i < c.length; i++) { var ch = buildChoices(c[i]); if (ch) { c[i].choices = ch; qs.push(c[i]); break; } }
+    });
+    if (!qs.length) { toast('4択の穴埋め問題を作成できませんでした。\n例文に登録単語と同じ形が含まれ、かつ紛らわしくない選択肢を作れる単語が必要です。'); return; }
+    shuffle(qs);
+    cQueue = qs; cIndex = 0; cCorrect = 0;
+    $('quiz-setup').classList.add('hidden');
+    $('quiz-result').classList.add('hidden');
+    $('quiz-active').classList.add('cloze-mode');
+    $('quiz-active').classList.remove('hidden');
+    showCloze();
+  }
+
+  function showCloze(){
+    var q = cQueue[cIndex]; cDone = false;
+    $('quiz-progress').textContent = (cIndex + 1) + ' / ' + cQueue.length;
+    $('quiz-bar').style.width = ((cIndex / cQueue.length) * 100) + '%';
+    $('cloze-sentence').innerHTML = escapeHtml(q.en.slice(0, q.start)) + '<span class="cloze-blank" aria-label="空欄"></span>' + escapeHtml(q.en.slice(q.start + q.len));
+    $('cloze-choices').innerHTML = q.choices.map(function(c, i){
+      return '<button type="button" class="cloze-choice" data-i="' + i + '"><span class="cc-n">' + (i + 1) + '</span><span class="cc-t">' + escapeHtml(c.text) + '</span></button>';
+    }).join('');
+    $('cloze-feedback').classList.add('hidden'); $('cloze-feedback').innerHTML = '';
+  }
+
+  function answerCloze(i){
+    if (cDone) return;
+    var q = cQueue[cIndex], pick = q.choices[i];
+    if (!pick) return;
+    cDone = true;
+    var ok = !!pick.correct; if (ok) cCorrect++;
+    var hit = q.en.substr(q.start, q.len);
+    var btns = $('cloze-choices').querySelectorAll('.cloze-choice');
+    Array.prototype.forEach.call(btns, function(b, k){
+      b.classList.add('locked'); b.setAttribute('aria-disabled', 'true');
+      var mark = null;
+      if (q.choices[k].correct) { b.classList.add('right'); mark = '✓ 正解'; }
+      else if (k === i) { b.classList.add('wrong'); mark = '✗'; }
+      if (mark) { var m = document.createElement('span'); m.className = 'cc-m'; m.textContent = mark; b.appendChild(m); }
+    });
+    $('cloze-sentence').innerHTML = escapeHtml(q.en.slice(0, q.start)) + '<span class="cloze-blank filled">' + escapeHtml(hit) + '</span>' + escapeHtml(q.en.slice(q.start + q.len));
+    var last = cIndex + 1 >= cQueue.length;
+    $('cloze-feedback').innerHTML =
+      '<div class="cloze-verdict ' + (ok ? 'ok' : 'bad') + '">' + (ok ? '正解！' : '不正解') + '</div>' +
+      '<p class="muted">正解の単語：<b style="color:var(--ink)">' + escapeHtml(q.w.term) + '</b>' + (ok ? '' : '（あなたの選択：' + escapeHtml(pick.text) + '）') + '</p>' +
+      '<div class="m"><div class="m-h">' +
+        (q.m.pos ? '<span class="pos">' + escapeHtml(q.m.pos) + '</span>' : '') +
+        '<span class="m-t">' + escapeHtml(q.m.meaning) + '</span></div>' +
+        '<div class="ex"><p class="en"><span>' + escapeHtml(q.en.slice(0, q.start)) + '<mark class="cloze-hit">' + escapeHtml(hit) + '</mark>' + escapeHtml(q.en.slice(q.start + q.len)) + '</span>' +
+        '<button class="spk" data-speak="' + escapeAttr(q.en) + '" aria-label="例文を聞く" style="width:22px;height:22px">' + SPK + '</button></p>' +
+        (q.ja ? '<p class="ja">' + escapeHtml(q.ja) + '</p>' : '') + '</div></div>' +
+      '<button id="cloze-next" class="btn primary" type="button">' + (last ? '結果を見る' : '次の問題') + '</button>';
+    $('cloze-feedback').classList.remove('hidden');
+    $('cloze-next').addEventListener('click', nextCloze);
+    setTimeout(function(){
+      var b = $('cloze-next');
+      if (b) { try { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch(e){} }
+    }, 60);
+  }
+
+  function nextCloze(){
+    if (!cDone) return;
+    cIndex++;
+    if (cIndex < cQueue.length) { showCloze(); return; }
+    $('quiz-bar').style.width = '100%';
+    $('quiz-active').classList.add('hidden');
+    $('quiz-result').classList.remove('hidden');
+    $('quiz-result-summary').textContent = cQueue.length + '問中 ' + cCorrect + '問正解しました。';
+  }
+
+  $('cloze-choices').addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('.cloze-choice');
+    if (b) answerCloze(parseInt(b.getAttribute('data-i'), 10));
+  });
+  document.addEventListener('keydown', function(e){           // keyboard shortcut: 1-4
+    if (cDone || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!/^[1-4]$/.test(e.key)) return;
+    var qa = $('quiz-active');
+    if (qa.classList.contains('hidden') || !qa.classList.contains('cloze-mode') || document.querySelector('dialog[open]')) return;
+    var tg = e.target; if (tg && /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)) return;
+    answerCloze(parseInt(e.key, 10) - 1);
+  });
+
+  /* Start / retry buttons call this: normal quiz is untouched, cloze is the new branch */
+  window.startQuizByMode = function(){
+    var mode = document.querySelector('input[name="quiz-mode"]:checked').value;
+    if (mode === 'cloze') startCloze();
+    else { $('quiz-active').classList.remove('cloze-mode'); startQuiz(); }
+  };
+
+  renderWordList();   // apply saved sort preference
+})();
+</script>
+<script id="categories-js">
+/* ===== Categories: free-form grouping of registered words =====
+   Stored separately from the word data (key: regalia_categories_v1). A category only holds word ids,
+   so adding / removing / deleting categories never changes the words themselves. A word may belong to any number of categories. */
+(function(){
+  'use strict';
+  var CAT_KEY = 'regalia_categories_v1';
+  var cats = [], curId = null, picker = null, nameMode = null;
+
+  var newId = function(){ return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); };
+  var uniq = function(a){ var s = {}, o = []; a.forEach(function(x){ if (!s[x]) { s[x] = 1; o.push(x); } }); return o; };
+  function load(){
+    var raw = null; try { raw = localStorage.getItem(CAT_KEY); } catch(e){}
+    if (!raw) return;
+    try {
+      var p = JSON.parse(raw), arr = Array.isArray(p) ? p : (p && p.categories);
+      if (!Array.isArray(arr)) throw new Error('format');
+      cats = arr.filter(function(c){ return c && typeof c.name === 'string' && c.name.trim(); }).map(function(c){
+        return { id: String(c.id || newId()), name: c.name.trim(), wordIds: uniq((c.wordIds || []).map(String)), createdAt: c.createdAt || Date.now() };
+      });
+    } catch(e) { try { localStorage.setItem(CAT_KEY + '_corrupt', raw); } catch(_){} cats = []; }   // keep a copy of unreadable data
+  }
+  function save(){
+    try { localStorage.setItem(CAT_KEY, JSON.stringify({ version: 1, categories: cats })); return true; }
+    catch(e) { toast('カテゴリーを保存できませんでした。'); return false; }
+  }
+  var byId = function(id){ return cats.find(function(c){ return c.id === id; }); };
+  var wordOf = function(id){ return words.find(function(w){ return String(w.id) === id; }); };
+  function catWords(c){                                  // words that still exist in the word list
+    var out = [], seen = new Set();
+    c.wordIds.forEach(function(id){ var w = wordOf(id); if (w && !seen.has(w)) { seen.add(w); out.push(w); } });
+    return out;
+  }
+  var azKey = function(w){ return String(w.term || '').trim().toLowerCase().replace(/^[\s"'\u201c\u201d\u2018\u2019(\[\-\u2013\u2014]+/, ''); };
+  var azCmp = function(a, b){ return azKey(a).localeCompare(azKey(b), 'en', { sensitivity: 'base' }); };
+  function matches(w, q){
+    if (!q) return true;
+    return String(w.term).toLowerCase().indexOf(q) >= 0 || (w.meanings || []).some(function(m){
+      return String(m.meaning || '').toLowerCase().indexOf(q) >= 0 || (m.examples || []).some(function(ex){
+        return String(ex.en || '').toLowerCase().indexOf(q) >= 0 || String(ex.ja || '').toLowerCase().indexOf(q) >= 0; });
+    });
+  }
+
+  /* ---------- screens ---------- */
+  function renderCats(){
+    var c = curId && byId(curId);
+    if (curId && !c) curId = null;
+    $('cat-home').classList.toggle('hidden', !!c);
+    $('cat-detail').classList.toggle('hidden', !c);
+    if (c) renderDetail(c); else renderHome();
+  }
+  function renderHome(){
+    var box = $('cat-list');
+    if (!cats.length) { box.innerHTML = '<div class="empty">カテゴリーがありません。「新規カテゴリー」から作成できます。</div>'; return; }
+    box.innerHTML = cats.map(function(c){
+      return '<article class="cat-card" data-cid="' + escapeAttr(c.id) + '">' +
+        '<button type="button" class="cat-open" data-act="open"><span class="cat-name">' + escapeHtml(c.name) + '</span><span class="cat-count">' + catWords(c).length + '語</span></button>' +
+        '<div class="cat-actions"><button type="button" class="sbtn" data-act="rename">名前変更</button><button type="button" class="sbtn del" data-act="delete">削除</button></div>' +
+        '</article>';
+    }).join('');
+  }
+  function renderDetail(c){
+    $('cat-detail-name').textContent = c.name;
+    var all = catWords(c);
+    $('cat-detail-count').textContent = all.length + '語';
+    var q = $('cat-search').value.trim().toLowerCase();
+    var list = all.filter(function(w){ return matches(w, q); }).sort(azCmp);
+    var box = $('cat-word-list');
+    box.innerHTML = list.length
+      ? list.map(entryHtml).join('')
+      : '<div class="empty">' + (all.length ? '該当する単語がありません。' : 'このカテゴリーにはまだ単語がありません。「単語を追加」から追加できます。') + '</div>';
+    if (typeof window.decorateEntries === 'function') window.decorateEntries();
+    box.querySelectorAll('.entry').forEach(function(en){
+      var id = en.getAttribute('data-id'), act = en.querySelector('.actions');
+      if (!act) return;
+      var del = act.querySelector('.sbtn.del');                         // the global "delete word" button is not offered here
+      if (del) del.remove();
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'sbtn del cat-remove'; b.setAttribute('data-id', id); b.textContent = 'カテゴリーから外す';
+      b.title = 'このカテゴリーからだけ外します（単語帳には残ります）';
+      act.appendChild(b);
+    });
+  }
+
+  /* ---------- create / rename ---------- */
+  function openName(mode){
+    nameMode = mode;
+    $('cat-name-title').textContent = mode.type === 'create' ? '新規カテゴリー' : 'カテゴリー名を変更';
+    var inp = $('cat-name-input');
+    inp.value = mode.type === 'rename' ? byId(mode.id).name : '';
+    $('cat-name-modal').showModal();
+    setTimeout(function(){ inp.focus(); inp.select(); }, 30);
+  }
+  function submitName(){
+    if (!nameMode) return;
+    var v = $('cat-name-input').value.replace(/\s+/g, ' ').trim();
+    if (!v) { toast('カテゴリー名を入力してください。'); return; }
+    if (v.length > 40) { toast('カテゴリー名は40文字以内にしてください。'); return; }
+    var self = nameMode.type === 'rename' ? nameMode.id : null;
+    if (cats.some(function(c){ return c.id !== self && c.name.toLowerCase() === v.toLowerCase(); })) { toast('同じ名前のカテゴリーがすでにあります。'); return; }
+    if (nameMode.type === 'create') {
+      var c = { id: newId(), name: v, wordIds: [], createdAt: Date.now() };
+      cats.push(c);
+      if (!save()) return;
+      closeDlg('cat-name-modal'); curId = null; renderCats();
+      openPicker(c.id);                                                  // right after creating: choose words from the registered list
+    } else {
+      var t = byId(nameMode.id); if (!t) return;
+      t.name = v; if (!save()) return;
+      closeDlg('cat-name-modal'); renderCats(); toast('名前を変更しました。');
+    }
+  }
+  function removeCat(id){
+    var c = byId(id); if (!c) return;
+    if (!confirm('カテゴリー「' + c.name + '」を削除しますか？\n登録済みの単語は削除されません。')) return;
+    cats = cats.filter(function(x){ return x.id !== id; });
+    save(); if (curId === id) curId = null; renderCats();
+  }
+
+  /* ---------- word picker ---------- */
+  function openPicker(cid){
+    var c = byId(cid); if (!c) return;
+    picker = { cid: cid, sel: new Set(), existing: new Set(c.wordIds) };
+    $('cat-picker-title').textContent = '「' + c.name + '」に単語を追加';
+    $('cat-picker-search').value = '';
+    renderPicker();
+    $('cat-picker-modal').showModal();
+  }
+  function pickerList(){
+    var q = $('cat-picker-search').value.trim().toLowerCase();
+    return words.slice().sort(azCmp).filter(function(w){
+      return !q || String(w.term).toLowerCase().indexOf(q) >= 0 || (w.meanings || []).some(function(m){ return String(m.meaning || '').toLowerCase().indexOf(q) >= 0; });
+    });
+  }
+  function renderPicker(){
+    if (!picker) return;
+    var list = pickerList(), box = $('cat-picker-list');
+    box.innerHTML = list.length ? list.map(function(w){
+      var id = String(w.id), added = picker.existing.has(id), sel = picker.sel.has(id);
+      var first = (w.meanings && w.meanings[0] && w.meanings[0].meaning) || '';
+      return '<label class="pick-row' + (added ? ' added' : '') + (sel ? ' sel' : '') + '">' +
+        '<input type="checkbox" data-id="' + escapeAttr(id) + '"' + (added || sel ? ' checked' : '') + (added ? ' disabled' : '') + '>' +
+        '<span class="pick-term">' + escapeHtml(w.term) + '</span><span class="pick-mean">' + escapeHtml(first) + '</span>' +
+        (added ? '<span class="pick-added">追加済み</span>' : '') + '</label>';
+    }).join('') : '<div class="empty" style="padding:28px 0">' + (words.length ? '該当する単語がありません。' : '登録済みの単語がありません。') + '</div>';
+    var n = picker.sel.size;
+    $('cat-pick-count').textContent = '選択中 ' + n + '語';
+    var b = $('cat-pick-save'); b.textContent = n ? n + '語を追加' : '追加'; b.disabled = n === 0;
+  }
+  function commitPicker(){
+    if (!picker) return;
+    var c = byId(picker.cid); if (!c) return;
+    var add = [];
+    picker.sel.forEach(function(id){ if (c.wordIds.indexOf(id) < 0) add.push(id); });   // never duplicates inside one category
+    c.wordIds = c.wordIds.concat(add);
+    if (!save()) return;
+    closeDlg('cat-picker-modal'); picker = null;
+    renderCats();
+    if (add.length) toast(add.length + '語をカテゴリーに追加しました。');
+  }
+
+  /* ---------- events ---------- */
+  $('cat-new').addEventListener('click', function(){ openName({ type: 'create' }); });
+  $('cat-name-save').addEventListener('click', submitName);
+  $('cat-name-input').addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); submitName(); } });
+  $('cat-list').addEventListener('click', function(e){
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var id = b.closest('.cat-card').getAttribute('data-cid');
+    var act = b.getAttribute('data-act');
+    if (act === 'open') { curId = id; $('cat-search').value = ''; renderCats(); window.scrollTo(0, 0); }
+    else if (act === 'rename') openName({ type: 'rename', id: id });
+    else if (act === 'delete') removeCat(id);
+  });
+  $('cat-back').addEventListener('click', function(){ curId = null; renderCats(); window.scrollTo(0, 0); });
+  $('cat-search').addEventListener('input', function(){ var c = curId && byId(curId); if (c) renderDetail(c); });
+  $('cat-add-words').addEventListener('click', function(){ if (curId) openPicker(curId); });
+  $('cat-rename').addEventListener('click', function(){ if (curId) openName({ type: 'rename', id: curId }); });
+  $('cat-delete').addEventListener('click', function(){ if (curId) removeCat(curId); });
+  $('cat-word-list').addEventListener('click', function(e){
+    var b = e.target.closest('.cat-remove'); if (!b) return;
+    var c = curId && byId(curId), id = b.getAttribute('data-id'); if (!c) return;
+    var w = wordOf(id);
+    if (!confirm('「' + (w ? w.term : '') + '」をカテゴリー「' + c.name + '」から外しますか？\n単語帳からは削除されません。')) return;
+    c.wordIds = c.wordIds.filter(function(x){ return x !== id; });
+    save(); renderDetail(c);
+  });
+  $('cat-picker-search').addEventListener('input', renderPicker);
+  $('cat-picker-list').addEventListener('change', function(e){
+    var cb = e.target; if (!cb || !cb.getAttribute) return;
+    var id = cb.getAttribute('data-id'); if (!id || !picker) return;
+    if (cb.checked) picker.sel.add(id); else picker.sel.delete(id);
+    renderPicker();
+  });
+  $('cat-pick-all').addEventListener('click', function(){ if (!picker) return; pickerList().forEach(function(w){ var id = String(w.id); if (!picker.existing.has(id)) picker.sel.add(id); }); renderPicker(); });
+  $('cat-pick-none').addEventListener('click', function(){ if (!picker) return; picker.sel.clear(); renderPicker(); });
+  $('cat-pick-save').addEventListener('click', commitPicker);
+
+  /* backup of the category data only (word backup is unchanged) */
+  $('cat-export').addEventListener('click', function(){
+    var data = { type: 'regalia-categories', version: 1, exportedAt: new Date().toISOString(),
+      categories: cats.map(function(c){ return { id: c.id, name: c.name, wordIds: c.wordIds, terms: catWords(c).map(function(w){ return w.term; }) }; }) };
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    a.download = 'regalia-categories-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click(); URL.revokeObjectURL(a.href);
+  });
+  $('cat-import').addEventListener('change', function(e){
+    var f = e.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try {
+        var p = JSON.parse(r.result), arr = Array.isArray(p) ? p : (p && p.categories);
+        if (!Array.isArray(arr) || !arr.every(function(c){ return c && typeof c.name === 'string' && Array.isArray(c.wordIds); })) throw new Error('format');
+        if (!confirm('現在のカテゴリー（' + cats.length + '件）を、読み込んだ内容（' + arr.length + '件）に置き換えますか？\n単語データは変わりません。')) return;
+        cats = arr.map(function(c){ return { id: String(c.id || newId()), name: c.name.trim() || '無題', wordIds: uniq(c.wordIds.map(String)), createdAt: Date.now() }; });
+        save(); curId = null; renderCats(); toast('カテゴリーを読み込みました。');
+      } catch(err) { toast('カテゴリーのJSONを読み込めませんでした。'); }
+    };
+    r.readAsText(f); e.target.value = '';
+  });
+
+  /* ---------- tab wiring (existing tabs untouched) ---------- */
+  var origSwitch = window.switchTab;
+  window.switchTab = function(tab){
+    var isCat = tab === 'cat';
+    $('view-cat').classList.toggle('hidden', !isCat);
+    $('tab-cat').classList.toggle('on', isCat);
+    if (isCat) {
+      $('view-list').classList.add('hidden'); $('view-quiz').classList.add('hidden');
+      $('tab-list').classList.remove('on'); $('tab-quiz').classList.remove('on');
+      $('word-list-container').innerHTML = '';                              // avoid duplicate element ids while the category view is open
+      renderCats();
+    } else origSwitch(tab);
+  };
+  /* keep the category view in sync when a word changes (star, mastered, edit, AI ...) */
+  var prevRender = window.renderWordList;
+  window.renderWordList = function(){
+    var r = prevRender.apply(this, arguments);
+    if (!$('view-cat').classList.contains('hidden')) { $('word-list-container').innerHTML = ''; renderCats(); }
+    return r;
+  };
+
+  load();
+})();
+</script>
+<script id="speech-js">
+/* ===== More natural read-aloud =====
+   - picks the best English voice available on the device (neural / enhanced / Google voices first)
+   - reads long sentences clause by clause (natural pauses, avoids cut-offs)
+   - slightly slower, steady pace; single words a bit slower still
+   - optional voice choice in Settings (own key: regalia_tts_voice_v1) */
+(function(){
+  'use strict';
+  if (!('speechSynthesis' in window)) return;
+  var synth = window.speechSynthesis, VKEY = 'regalia_tts_voice_v1';
+  var NOVELTY = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|princess)\b/i;
+  var voices = [];
+  function refresh(){ try { voices = synth.getVoices() || []; } catch(e){ voices = []; } fillSelect(); }
+  function score(v){
+    var n = v.name || '', l = (v.lang || '').replace('_', '-');
+    if (!/^en/i.test(l)) return -1000;
+    var s = 0;
+    if (/natural|neural|online/i.test(n)) s += 60;                 // Microsoft neural voices (Edge / Windows)
+    if (/premium|enhanced|siri/i.test(n)) s += 50;                 // Apple high-quality voices
+    if (/google/i.test(n)) s += 40;                                // Chrome / Android Google voices
+    if (/\b(samantha|ava|allison|evan|nicky|zoe|tom|aaron|susan|serena|daniel|moira|karen|jenny|aria|guy|sonia)\b/i.test(n)) s += 22;
+    if (/en-US/i.test(l)) s += 10; else if (/en-GB/i.test(l)) s += 7; else if (/en-(AU|CA|IE)/i.test(l)) s += 3;
+    if (NOVELTY.test(n)) s -= 200;
+    if (/compact/i.test(n)) s -= 20;
+    if (v.default) s += 2;
+    return s;
+  }
+  function chosen(){
+    var saved = ''; try { saved = localStorage.getItem(VKEY) || ''; } catch(e){}
+    if (saved) { var m = voices.find(function(v){ return v.name === saved; }); if (m) return m; }
+    var best = null, bs = -Infinity;
+    voices.forEach(function(v){ var s = score(v); if (s > bs) { bs = s; best = v; } });
+    return bs > -1000 ? best : null;
+  }
+  /* split into sentences, then long sentences at commas, so each utterance sounds like one natural phrase */
+  function chunks(text){
+    text = String(text).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s*[\u2014\u2013]\s*/g, ', ').replace(/\s+/g, ' ').trim();
+    var sents = text.match(/[^.!?;:]+[.!?;:]*["')\]]*/g) || [text], out = [];
+    sents.forEach(function(s){
+      s = s.trim(); if (!s) return;
+      if (s.split(' ').length <= 14) { out.push(s); return; }
+      var parts = s.match(/[^,]+,?/g) || [s], cur = '';
+      parts.forEach(function(p){
+        cur = cur ? cur + p : p;
+        if (cur.trim().split(' ').length >= 5) { out.push(cur.trim()); cur = ''; }
+      });
+      if (cur.trim()) { if (out.length && cur.trim().split(' ').length < 3) out[out.length - 1] += ' ' + cur.trim(); else out.push(cur.trim()); }
+    });
+    return out.length ? out : [text];
+  }
+  function say(text){
+    text = String(text || '').trim(); if (!text) return;
+    var v = chosen(), n = text.split(/\s+/).length, rate = n <= 3 ? 0.85 : 0.93;
+    try { synth.cancel(); } catch(e){}
+    chunks(text).forEach(function(p){
+      var u = new SpeechSynthesisUtterance(p);
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+      u.rate = rate; u.pitch = 1; u.volume = 1;
+      synth.speak(u);
+    });
+  }
+  window.speakText = function(text){
+    if (voices.length) { say(text); return; }
+    refresh();
+    if (voices.length) { say(text); return; }
+    setTimeout(function(){ refresh(); say(text); }, 250);          // voices load asynchronously on some browsers
+  };
+  window.__ttsDebug = { score: score, chunks: chunks, chosen: chosen, refresh: refresh };
+
+  /* optional voice choice in Settings */
+  function fillSelect(){
+    var sel = document.getElementById('tts-voice'); if (!sel) return;
+    var saved = ''; try { saved = localStorage.getItem(VKEY) || ''; } catch(e){}
+    var en = voices.filter(function(v){ return /^en/i.test((v.lang || '').replace('_', '-')) && !NOVELTY.test(v.name || ''); })
+      .sort(function(a, b){ return score(b) - score(a); });
+    sel.innerHTML = '<option value="">自動（おすすめ）</option>' + en.map(function(v){
+      return '<option value="' + escapeAttr(v.name) + '"' + (v.name === saved ? ' selected' : '') + '>' + escapeHtml(v.name) + ' (' + escapeHtml(v.lang) + ')</option>';
+    }).join('');
+  }
+  var sel = document.getElementById('tts-voice');
+  if (sel) sel.addEventListener('change', function(){ try { if (sel.value) localStorage.setItem(VKEY, sel.value); else localStorage.removeItem(VKEY); } catch(e){} });
+  var test = document.getElementById('tts-test');
+  if (test) test.addEventListener('click', function(){ window.speakText('Having entered the great hall, the knight knelt before the throne.'); });
+  refresh();
+  if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', refresh); else synth.onvoiceschanged = refresh;
+})();
+</script>
+<div id="royal-fx" aria-hidden="true"><div class="fx-shine"></div><div class="fx-crown"></div><p class="fx-title">ROYAL MODE</p><p class="fx-sub"></p></div>
+<script>
+/* ===== ROYAL MODE (hidden feature) =====
+   - Secret trigger: 10 quick taps on the Elegant switch (max gap between taps: TAP_GAP_MS).
+   - State lives in its own localStorage key; the existing keys and data are never touched.
+   - Royal example sentences are display-only (stored words are not modified). */
+(function(){
+  'use strict';
+  var ROYAL_KEY = 'regalia_royal_mode_v1';
+  var EX_KEY    = 'regalia_royal_examples_v1';
+  var TAP_COUNT = 10;      // taps needed
+  var TAP_GAP_MS = 800;    // max gap between two taps; longer => count resets to 0
+  var FX_SWAP = 520, FX_TOTAL = 1900;
+
+  var root = document.documentElement;
+  var toggle = document.getElementById('elegant-toggle');
+  var fx = document.getElementById('royal-fx');
+  if (!toggle || !fx) return;
+  var isRoyal = function(){ return root.hasAttribute('data-royal'); };
+  var reduced = function(){ return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; };
+  var curTheme = function(){ return root.dataset.theme === 'elegant' ? 'elegant' : 'standard'; };
+
+  /* ---------- tap counter ---------- */
+  var taps = 0, lastTap = 0, runStartTheme = 'standard', fxBusy = false;
+  function registerTap(){
+    var now = performance.now();
+    if (taps > 0 && now - lastTap > TAP_GAP_MS) taps = 0;   // too slow: discard everything, this tap is #1
+    if (taps === 0) runStartTheme = curTheme();              // mode the user was in before the run started
+    taps++; lastTap = now;
+    if (taps >= TAP_COUNT) { taps = 0; lastTap = 0; return true; }
+    return false;
+  }
+
+  toggle.addEventListener('click', function(e){
+    if (fxBusy) { e.preventDefault(); return; }
+    var fired = registerTap();
+    if (isRoyal()) {                       // in ROYAL the switch never changes the theme; only the 10-run exits
+      e.preventDefault();
+      if (fired) leaveRoyal();
+    } else if (fired) {                    // 10th tap: no normal toggle, go ROYAL
+      e.preventDefault();
+      enterRoyal(runStartTheme);
+    }                                      // taps 1-9: normal elegant toggle keeps working
+  });
+
+  /* ---------- enter / leave ---------- */
+  function playFx(sub){
+    fx.querySelector('.fx-sub').textContent = sub;
+    fx.classList.remove('play'); void fx.offsetWidth; fx.classList.add('play');
+    setTimeout(function(){ fx.classList.remove('play'); }, FX_TOTAL + 50);
+  }
+  function setRoyal(on){
+    if (on) {
+      root.setAttribute('data-royal', '1');
+      try { localStorage.setItem(ROYAL_KEY, '1'); } catch(e){}
+      toggle.checked = true;
+    } else {
+      root.removeAttribute('data-royal');
+      try { localStorage.removeItem(ROYAL_KEY); } catch(e){}
+      toggle.checked = curTheme() === 'elegant';
+      queue.length = 0;
+    }
+    rerender();
+  }
+  function transition(sub, swap){
+    fxBusy = true;
+    var r = reduced();
+    if (!r) playFx(sub);
+    setTimeout(swap, r ? 0 : FX_SWAP);
+    setTimeout(function(){ fxBusy = false; }, r ? 50 : FX_TOTAL);
+  }
+  function enterRoyal(prevTheme){
+    transition('The Crown Awaits', function(){
+      if (curTheme() !== prevTheme) applyTheme(prevTheme);   // restore the mode from before the secret run
+      setRoyal(true);
+    });
+  }
+  function leaveRoyal(){
+    transition('Until We Meet Again', function(){ setRoyal(false); });
+  }
+
+  /* ---------- royal example sentences ---------- */
+  var BUILTIN = {
+    'take off|（飛行機が）離陸する': [
+      { en: 'No sooner had the Queen taken her seat than the aircraft took off, bearing her swiftly toward the court of a distant ally.',
+        ja: '女王が席に着くやいなや、飛行機は離陸し、彼女を遠い同盟国の宮廷へと素早く運んでいった。' } ],
+    'take off|（服・靴などを）脱ぐ': [
+      { en: 'Having entered the great hall, the knight took off his helmet and knelt before the throne in token of his loyalty.',
+        ja: '大広間に入ると、騎士は兜を脱ぎ、忠誠の証として玉座の前にひざまずいた。' },
+      { en: 'It is a mark of respect that a gentleman should take off his hat in the presence of the Queen.',
+        ja: '女王の御前で紳士が帽子を脱ぐのは、敬意の表れである。' } ],
+    'take off|（事業・製品などが）急に軌道に乗る': [
+      { en: 'Only when the king lifted the heavy tax on trade did the merchants\u2019 fortunes truly take off.',
+        ja: '王が交易への重税を廃して初めて、商人たちの財運は本格的に軌道に乗った。' } ]
+  };
+  var cache = {};
+  try { cache = JSON.parse(localStorage.getItem(EX_KEY) || '{}') || {}; } catch(e){ cache = {}; }
+  function saveCache(){ try { localStorage.setItem(EX_KEY, JSON.stringify(cache)); } catch(e){} }
+  var keyOf = function(w, m){ return String(w.term).trim().toLowerCase() + '|' + String(m.meaning || '').trim(); };
+
+  function royalFor(w, m){
+    if (!m || !m.examples || !m.examples.length) return null;
+    var k = keyOf(w, m);
+    var hit = cache[k];
+    if (hit && hit.length) return hit.map(function(x){ return { en: x.en, ja: x.ja, isAi: true }; });
+    var b = BUILTIN[k];
+    if (b) return b.map(function(x){ return { en: x.en, ja: x.ja, isAi: false }; });
+    schedule(w);
+    return null;                           // fall back to the stored example until the royal one is ready
+  }
+
+  /* wrap the existing renderer (the original function is kept and still does all the markup) */
+  var origMeaningsHtml = window.meaningsHtml;
+  window.meaningsHtml = function(w){
+    if (!isRoyal()) return origMeaningsHtml(w);
+    var clone = Object.assign({}, w, { meanings: (w.meanings || []).map(function(m){
+      var r = royalFor(w, m);
+      return r ? Object.assign({}, m, { examples: r }) : m;
+    }) });
+    return origMeaningsHtml(clone);
+  };
+
+  function rerender(){
+    try { renderWordList(); } catch(e){}
+    try {
+      var qa = document.getElementById('quiz-answer-area');
+      if (qa && !qa.classList.contains('hidden') && quizQueue[quizIndex])
+        document.getElementById('quiz-meanings-list').innerHTML = meaningsHtml(quizQueue[quizIndex]);
+    } catch(e){}
+  }
+  var rerenderTimer = null;
+  function softRerender(){
+    clearTimeout(rerenderTimer);
+    rerenderTimer = setTimeout(function(){
+      if (!isRoyal() || document.querySelector('dialog[open]')) return;
+      rerender();
+    }, 400);
+  }
+
+  /* ---------- AI generation of royal examples (cached; stored words untouched) ---------- */
+  var queue = [], queued = {}, failed = {}, running = false, warned = false;
+  var sleep = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+  function schedule(w){
+    if (!getApiKey().trim() || failed[w.id] || queued[w.id]) return;
+    queued[w.id] = 1; queue.push(w.id); pump();
+  }
+  async function pump(){
+    if (running) return; running = true;
+    while (queue.length && isRoyal()) {
+      var id = queue.shift(); delete queued[id];
+      var w = words.find(function(x){ return x.id === id; });
+      if (!w) continue;
+      try { await generate(w); softRerender(); }
+      catch (e) {
+        failed[id] = 1;
+        if (!warned) { warned = true; toast('ROYAL例文を生成できませんでした。元の例文を表示します。\n' + (e && e.message ? String(e.message).slice(0, 120) : '')); }
+        if (e && e.rate) { queue.length = 0; queued = {}; }
+      }
+      await sleep(1200);
+    }
+    running = false;
+  }
+  var ARCHAIC = /\b(thou|thee|thy|thine|doth|dost|hath|hast|wherefore|ye)\b/i;
+  function validExample(x){
+    if (!x || typeof x.en !== 'string' || typeof x.ja !== 'string' || typeof x.target !== 'string') return false;
+    var en = x.en.trim(), tg = x.target.trim();
+    if (en.split(/\s+/).length < 5 || !x.ja.trim() || !tg) return false;
+    if (en.toLowerCase().indexOf(tg.toLowerCase()) < 0) return false;   // target must really appear in the sentence
+    if (ARCHAIC.test(en)) return false;                                   // keep it standard, exam-safe English
+    return true;
+  }
+  async function generate(w){
+    var apiKey = getApiKey().trim();
+    var targets = [];
+    (w.meanings || []).forEach(function(m, i){
+      if (!m.examples || !m.examples.length || !m.meaning) return;
+      var k = keyOf(w, m);
+      if (cache[k] || BUILTIN[k]) return;
+      targets.push({ index: i, pos: m.pos || '', meaning: m.meaning, count: Math.min(3, Math.max(1, m.examples.length)) });
+    });
+    if (!targets.length) return;
+    var prompt = '\u3042\u306a\u305f\u306f\u3001\u96e3\u95a2\u5927\u5b66\uff08\u6176\u61c9\u7fa9\u587e\u5927\u5b66\u306a\u3069\uff09\u306e\u5165\u8a66\u82f1\u8a9e\u306b\u7cbe\u901a\u3057\u305f\u82f1\u8a9e\u6559\u5e2b\u3067\u3042\u308a\u3001\u683c\u8abf\u9ad8\u3044\u82f1\u6587\u3092\u66f8\u304f\u4f5c\u5bb6\u3067\u3059\u3002\n' +
+`対象の英単語・英熟語: "${w.term}"
+
+下の「意味リスト」の各意味ごとに、学習用の例文を指定数だけ作成してください。JSONのみを出力し、Markdownのコードブロックや説明文は不要です。
+
+【最優先】
+- 学習対象の語句 "${w.term}" が、その意味で、文中に自然かつ正確に使われていること（必要に応じて活用・語形変化させてよい）。世界観のために英語の自然さ・正確さ・語法の正しさを絶対に犠牲にしないこと。
+
+【文体のルール】
+- 古典文学や英国の格式ある文章を思わせる、少し古風で、知的かつ気品のある英文にする。語彙だけでなく構文（倒置、分詞構文、関係詞節、仮定法、強調構文、no sooner ... than など）で気品を出す。
+- 題材は王族・宮殿・騎士・歴史・名誉・運命・誓いなどの世界観を用いてよい。ただし単に王室関連の単語を並べるのではなく、文体そのものを気品あるものにする。
+- 文法は現代の標準英語として正確であること。thou/thee/thy/doth/hath など古い活用形・廃れた語形は使わない。大学入試の英文読解・英作文にそのまま通用する正確さにする。
+- 学習者が意味と文構造を理解できる難易度にとどめる。1文のみ、およそ12〜32語。
+- Shakespeareなど既存作品の文章を引用・ほぼ転用せず、完全にオリジナルの文にする。
+- 日本語訳（ja）は自然で正確な日本語にする。
+- "target" には、英文中で実際に使った学習対象語句の語形を、英文中の表記のまま入れる（例: 英文に took off とあれば "took off"）。
+
+【意味リスト】
+${JSON.stringify(targets)}
+
+【出力JSONスキーマ】
+{ "items": [ { "index": 意味リストのindex(数値), "examples": [ { "en": "英文", "ja": "日本語訳", "target": "英文中の学習対象語句" } ] } ] }`;
+    var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + AI_MODEL + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
+    });
+    if (!res.ok) { var err = new Error('APIエラー (' + res.status + ')'); err.rate = res.status === 429; throw err; }
+    var data = await res.json();
+    var raw = ((data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [])
+      .filter(function(p){ return !p.thought; }).map(function(p){ return p.text || ''; }).join('');
+    var parsed = JSON.parse(raw.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, ''));
+    if (!parsed || !Array.isArray(parsed.items)) throw new Error('応答形式が不正です。');
+    var added = false;
+    parsed.items.forEach(function(it){
+      var m = w.meanings[it && it.index];
+      if (!m || !Array.isArray(it.examples)) return;
+      var good = it.examples.filter(validExample).map(function(x){ return { en: x.en.trim(), ja: x.ja.trim() }; });
+      if (good.length) { cache[keyOf(w, m)] = good; added = true; }
+    });
+    if (added) saveCache();
+  }
+
+  /* ---------- init (state restored from its own key by the early head script) ---------- */
+  if (isRoyal()) { toggle.checked = true; rerender(); }
+})();
+</script>
+</body>
+</html>
