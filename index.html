@@ -278,12 +278,12 @@ html[data-royal] .spin{border-color:#1a1405;border-right-color:transparent}
 /* ===== sort / tap-to-show examples & translations / cloze quiz ===== */
 .peek-hint{margin:10px 0 0;font-size:.78rem}
 /* Collapsed card = English word only (+ its normal buttons). Everything else is hidden, no empty boxes. */
-#word-list-container .entry:not(.open) .meanings,#word-list-container .entry:not(.open) .entry-head .tag,#word-list-container .entry:not(.open) .ja-gen{display:none}
-#word-list-container .entry.open .meanings{animation:peekIn .16s ease-out}
+:is(#word-list-container,#cat-word-list) .entry:not(.open) .meanings,:is(#word-list-container,#cat-word-list) .entry:not(.open) .entry-head .tag,:is(#word-list-container,#cat-word-list) .entry:not(.open) .ja-gen{display:none}
+:is(#word-list-container,#cat-word-list) .entry.open .meanings{animation:peekIn .16s ease-out}
 .view-toggle{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .view-toggle.on,html[data-royal] .view-toggle.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .ja-gen{margin:8px 0 0 30px}
-#word-list-container .ex .ja:empty::before{content:"日本語訳は未登録です";font-style:italic;opacity:.8}
+:is(#word-list-container,#cat-word-list) .ex .ja:empty::before{content:"日本語訳は未登録です";font-style:italic;opacity:.8}
 @keyframes peekIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 
 #quiz-active.cloze-mode .qterm,#quiz-active.cloze-mode #quiz-reveal-area,#quiz-active.cloze-mode #quiz-answer-area{display:none!important}
@@ -315,6 +315,35 @@ html[data-royal] .spin{border-color:#1a1405;border-right-color:transparent}
 .cloze-fb p{margin:0}
 .cloze-hit{background:var(--accent-soft);color:var(--accent);padding:0 3px;border-radius:3px;font-weight:700}
 .cloze-fb .ex{margin-top:10px}
+</style>
+<style id="categories-css">
+/* ===== categories ===== */
+.cat-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:18px}
+.cat-head h2{margin:0;font-family:var(--font-d);font-size:1.25rem;font-weight:600;overflow-wrap:anywhere}
+.cat-head .grow{flex:1}
+#cat-list{display:grid;gap:12px;margin-top:6px}
+.cat-card{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);transition:border-color .15s}
+.cat-card:hover{border-color:var(--accent)}
+.cat-open{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;border:0;padding:16px 16px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cat-name{font-family:var(--font-d);font-size:1.1rem;font-weight:600;overflow-wrap:anywhere}
+.cat-count{flex:none;color:var(--sub);font-size:.85rem}
+.cat-actions{display:flex;gap:6px;flex:none;padding-right:12px}
+@media(max-width:520px){.cat-card{flex-wrap:wrap}.cat-actions{width:100%;padding:0 14px 12px}}
+#cat-word-list{margin-top:20px;display:grid;gap:16px}
+.cat-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.pick-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pick-tools .muted{margin-left:auto}
+#cat-picker-list{display:grid;gap:6px}
+.pick-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pick-row input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+.pick-row.sel{border-color:var(--accent);background:var(--accent-soft)}
+.pick-row.added{opacity:.6;cursor:default}
+.pick-term{font-weight:600;overflow-wrap:anywhere}
+.pick-mean{color:var(--sub);font-size:.82rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick-added{margin-left:auto;flex:none;font-size:.72rem;padding:1px 8px;border-radius:99px;background:var(--soft);color:var(--sub)}
+#cat-picker-modal .d-body.scroll{flex:1;min-height:0;overflow-y:auto}
+html[data-royal] .cat-card,html[data-royal] .pick-row{border-color:rgba(212,175,55,.4);background:linear-gradient(180deg,#0f1530,#0b1025)}
+html[data-royal] .pick-row.sel{background:var(--accent-soft);border-color:#d4af37}
 </style>
 <style id="opening-css">
 /* ===== Opening sequence (independent of app styles) ===== */
@@ -404,6 +433,7 @@ html.op-lock,html.op-lock body{overflow:hidden!important}
     <nav class="tabs">
       <button id="tab-list" class="on" onclick="switchTab('list')">単語帳</button>
       <button id="tab-quiz" onclick="switchTab('quiz')">一問一答</button>
+      <button id="tab-cat" onclick="switchTab('cat')">カテゴリー</button>
     </nav>
     <div class="tools">
       <label class="switch" title="エレガントモード">
@@ -451,6 +481,38 @@ html.op-lock,html.op-lock body{overflow:hidden!important}
     </div>
     <p class="muted peek-hint">「意味・例文を表示」をタップすると、単語の日本語訳・例文・例文の日本語訳をまとめて表示／非表示できます。</p>
     <div id="word-list-container"></div>
+  </section>
+
+  <section id="view-cat" class="hidden">
+    <div id="cat-home">
+      <div class="cat-head">
+        <h2>カテゴリー</h2><span class="grow"></span>
+        <button id="cat-new" class="btn primary" type="button">新規カテゴリー</button>
+      </div>
+      <p class="muted">単語を自由に分類できます。1つの単語を、複数のカテゴリーに登録できます。</p>
+      <div id="cat-list"></div>
+      <div class="cat-foot">
+        <button id="cat-export" class="btn sm" type="button">カテゴリーを書き出し</button>
+        <label class="btn sm" style="cursor:pointer">カテゴリーを読み込み<input id="cat-import" type="file" accept=".json" hidden /></label>
+      </div>
+    </div>
+    <div id="cat-detail" class="hidden">
+      <div class="cat-head">
+        <button id="cat-back" class="btn sm" type="button">← カテゴリー一覧</button>
+      </div>
+      <div class="cat-head" style="margin-bottom:12px">
+        <h2 id="cat-detail-name"></h2><span id="cat-detail-count" class="muted"></span>
+      </div>
+      <div class="toolbar" style="margin-bottom:0">
+        <input id="cat-search" class="field search" type="search" placeholder="このカテゴリー内を検索" />
+        <button id="cat-add-words" class="btn primary" type="button">単語を追加</button>
+      </div>
+      <div class="cat-head" style="margin:12px 0 0;gap:6px">
+        <button id="cat-rename" class="sbtn" type="button">名前を変更</button>
+        <button id="cat-delete" class="sbtn del" type="button">このカテゴリーを削除</button>
+      </div>
+      <div id="cat-word-list"></div>
+    </div>
   </section>
 
   <section id="view-quiz" class="hidden">
@@ -545,6 +607,14 @@ html.op-lock,html.op-lock body{overflow:hidden!important}
     </div>
     <p class="muted" style="font-size:.8rem;margin-top:-8px">AIモデル：gemini-3.1-flash-lite（固定）</p>
     <div>
+      <label class="lbl" for="tts-voice">読み上げ音声（英語）</label>
+      <div class="row2">
+        <select id="tts-voice" class="field"><option value="">自動（おすすめ）</option></select>
+        <button id="tts-test" class="btn" type="button" style="flex:none">試し聞き</button>
+      </div>
+      <p class="muted" style="margin-top:6px;font-size:.78rem">端末にある英語音声から、自然な声を自動で選びます。変更したい場合はここで選べます。</p>
+    </div>
+    <div>
       <span class="lbl">バックアップ（JSON）</span>
       <div class="row2">
         <button class="btn" style="flex:1" onclick="exportData()">書き出し</button>
@@ -562,6 +632,38 @@ html.op-lock,html.op-lock body{overflow:hidden!important}
   <div class="d-foot">
     <button class="btn" onclick="closeDlg('settings-modal')">閉じる</button>
     <button class="btn primary" onclick="saveSettings()">保存</button>
+  </div>
+</dialog>
+
+<!-- Category dialogs -->
+<dialog id="cat-name-modal" style="max-width:440px">
+  <div class="d-head"><h3 id="cat-name-title">新規カテゴリー</h3><button class="icon" onclick="closeDlg('cat-name-modal')" aria-label="閉じる">✕</button></div>
+  <div class="d-body">
+    <div>
+      <label class="lbl" for="cat-name-input">カテゴリー名</label>
+      <input id="cat-name-input" class="field" type="text" maxlength="40" placeholder="例：紛らわしい単語" autocomplete="off" style="font-size:16px" />
+    </div>
+  </div>
+  <div class="d-foot">
+    <button class="btn" onclick="closeDlg('cat-name-modal')">キャンセル</button>
+    <button id="cat-name-save" class="btn primary" type="button">保存</button>
+  </div>
+</dialog>
+
+<dialog id="cat-picker-modal">
+  <div class="d-head"><h3 id="cat-picker-title">単語を追加</h3><button class="icon" onclick="closeDlg('cat-picker-modal')" aria-label="閉じる">✕</button></div>
+  <div class="d-body" style="padding-bottom:0;overflow:visible;gap:12px">
+    <input id="cat-picker-search" class="field" type="search" placeholder="単語・意味で検索" style="font-size:16px" />
+    <div class="pick-tools">
+      <button id="cat-pick-all" class="sbtn" type="button">表示中をすべて選択</button>
+      <button id="cat-pick-none" class="sbtn" type="button">選択をすべて解除</button>
+      <span id="cat-pick-count" class="muted"></span>
+    </div>
+  </div>
+  <div class="d-body scroll"><div id="cat-picker-list"></div></div>
+  <div class="d-foot">
+    <button class="btn" onclick="closeDlg('cat-picker-modal')">キャンセル</button>
+    <button id="cat-pick-save" class="btn primary" type="button">追加</button>
   </div>
 </dialog>
 
@@ -673,7 +775,11 @@ function renderWordList() {
   if (typeof sortWordList === 'function') sortWordList(list);
   $('word-list-container').innerHTML = list.length === 0
     ? '<div class="empty">該当する単語がありません。「単語を追加」から登録できます。</div>'
-    : list.map(w => `
+    : list.map(entryHtml).join('');
+}
+
+function entryHtml(w) {
+  return `
     <article class="entry" data-id="${w.id}">
       <div class="entry-head">
         <button class="star ${w.favorite ? 'on' : ''}" onclick="toggleFavorite('${w.id}')" aria-label="お気に入り" aria-pressed="${!!w.favorite}">${w.favorite ? '★' : '☆'}</button>
@@ -688,7 +794,7 @@ function renderWordList() {
         </div>
       </div>
       <div class="meanings">${meaningsHtml(w)}</div>
-    </article>`).join('');
+    </article>`;
 }
 
 function toggleMastered(id) { const w = words.find(x => x.id === id); if (w) { w.mastered = !w.mastered; saveWords(); renderWordList(); } }
@@ -1058,10 +1164,12 @@ checkUpdate();
     var b = en.querySelector('.view-toggle');
     if (b) { b.textContent = on ? LABEL_ON : LABEL_OFF; b.classList.toggle('on', on); b.setAttribute('aria-expanded', on ? 'true' : 'false'); }
   }
-  function decorate(){
+  function decorate(){ decorateBox(listEl); decorateBox($('cat-word-list')); }
+  function decorateBox(listEl){
     listEl.querySelectorAll('.entry').forEach(function(en, idx){
       var id = en.getAttribute('data-id') || ('#' + idx);
       en.setAttribute('data-key', id);
+      if (en.querySelector('.view-toggle')) { paint(en, openIds.has(id)); return; }
       var head = en.querySelector('.entry-head'); if (!head) return;
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'sbtn view-toggle';
@@ -1076,10 +1184,11 @@ checkUpdate();
       paint(en, openIds.has(id));
     });
   }
+  window.decorateEntries = decorate;
   var origRender = window.renderWordList;
   window.renderWordList = function(){ var r = origRender.apply(this, arguments); decorate(); return r; };
 
-  listEl.addEventListener('click', function(e){
+  function onBoxClick(e){
     var tg = e.target.closest && e.target.closest('.view-toggle');
     if (tg) {
       var en = tg.closest('.entry'), id = en.getAttribute('data-key');
@@ -1090,7 +1199,9 @@ checkUpdate();
     }
     var gen = e.target.closest && e.target.closest('.ja-gen');
     if (gen) createMissingJa(gen.closest('.entry').getAttribute('data-key'), gen);
-  });
+  }
+  listEl.addEventListener('click', onBoxClick);
+  $('cat-word-list').addEventListener('click', onBoxClick);
 
   /* Recreate ONLY the missing Japanese translations (empty `ja`) of a word's examples with the existing Gemini setup.
      Existing translations are never touched; examples are matched to their translation by index. */
@@ -1324,6 +1435,338 @@ checkUpdate();
   };
 
   renderWordList();   // apply saved sort preference
+})();
+</script>
+<script id="categories-js">
+/* ===== Categories: free-form grouping of registered words =====
+   Stored separately from the word data (key: regalia_categories_v1). A category only holds word ids,
+   so adding / removing / deleting categories never changes the words themselves. A word may belong to any number of categories. */
+(function(){
+  'use strict';
+  var CAT_KEY = 'regalia_categories_v1';
+  var cats = [], curId = null, picker = null, nameMode = null;
+
+  var newId = function(){ return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); };
+  var uniq = function(a){ var s = {}, o = []; a.forEach(function(x){ if (!s[x]) { s[x] = 1; o.push(x); } }); return o; };
+  function load(){
+    var raw = null; try { raw = localStorage.getItem(CAT_KEY); } catch(e){}
+    if (!raw) return;
+    try {
+      var p = JSON.parse(raw), arr = Array.isArray(p) ? p : (p && p.categories);
+      if (!Array.isArray(arr)) throw new Error('format');
+      cats = arr.filter(function(c){ return c && typeof c.name === 'string' && c.name.trim(); }).map(function(c){
+        return { id: String(c.id || newId()), name: c.name.trim(), wordIds: uniq((c.wordIds || []).map(String)), createdAt: c.createdAt || Date.now() };
+      });
+    } catch(e) { try { localStorage.setItem(CAT_KEY + '_corrupt', raw); } catch(_){} cats = []; }   // keep a copy of unreadable data
+  }
+  function save(){
+    try { localStorage.setItem(CAT_KEY, JSON.stringify({ version: 1, categories: cats })); return true; }
+    catch(e) { toast('カテゴリーを保存できませんでした。'); return false; }
+  }
+  var byId = function(id){ return cats.find(function(c){ return c.id === id; }); };
+  var wordOf = function(id){ return words.find(function(w){ return String(w.id) === id; }); };
+  function catWords(c){                                  // words that still exist in the word list
+    var out = [], seen = new Set();
+    c.wordIds.forEach(function(id){ var w = wordOf(id); if (w && !seen.has(w)) { seen.add(w); out.push(w); } });
+    return out;
+  }
+  var azKey = function(w){ return String(w.term || '').trim().toLowerCase().replace(/^[\s"'\u201c\u201d\u2018\u2019(\[\-\u2013\u2014]+/, ''); };
+  var azCmp = function(a, b){ return azKey(a).localeCompare(azKey(b), 'en', { sensitivity: 'base' }); };
+  function matches(w, q){
+    if (!q) return true;
+    return String(w.term).toLowerCase().indexOf(q) >= 0 || (w.meanings || []).some(function(m){
+      return String(m.meaning || '').toLowerCase().indexOf(q) >= 0 || (m.examples || []).some(function(ex){
+        return String(ex.en || '').toLowerCase().indexOf(q) >= 0 || String(ex.ja || '').toLowerCase().indexOf(q) >= 0; });
+    });
+  }
+
+  /* ---------- screens ---------- */
+  function renderCats(){
+    var c = curId && byId(curId);
+    if (curId && !c) curId = null;
+    $('cat-home').classList.toggle('hidden', !!c);
+    $('cat-detail').classList.toggle('hidden', !c);
+    if (c) renderDetail(c); else renderHome();
+  }
+  function renderHome(){
+    var box = $('cat-list');
+    if (!cats.length) { box.innerHTML = '<div class="empty">カテゴリーがありません。「新規カテゴリー」から作成できます。</div>'; return; }
+    box.innerHTML = cats.map(function(c){
+      return '<article class="cat-card" data-cid="' + escapeAttr(c.id) + '">' +
+        '<button type="button" class="cat-open" data-act="open"><span class="cat-name">' + escapeHtml(c.name) + '</span><span class="cat-count">' + catWords(c).length + '語</span></button>' +
+        '<div class="cat-actions"><button type="button" class="sbtn" data-act="rename">名前変更</button><button type="button" class="sbtn del" data-act="delete">削除</button></div>' +
+        '</article>';
+    }).join('');
+  }
+  function renderDetail(c){
+    $('cat-detail-name').textContent = c.name;
+    var all = catWords(c);
+    $('cat-detail-count').textContent = all.length + '語';
+    var q = $('cat-search').value.trim().toLowerCase();
+    var list = all.filter(function(w){ return matches(w, q); }).sort(azCmp);
+    var box = $('cat-word-list');
+    box.innerHTML = list.length
+      ? list.map(entryHtml).join('')
+      : '<div class="empty">' + (all.length ? '該当する単語がありません。' : 'このカテゴリーにはまだ単語がありません。「単語を追加」から追加できます。') + '</div>';
+    if (typeof window.decorateEntries === 'function') window.decorateEntries();
+    box.querySelectorAll('.entry').forEach(function(en){
+      var id = en.getAttribute('data-id'), act = en.querySelector('.actions');
+      if (!act) return;
+      var del = act.querySelector('.sbtn.del');                         // the global "delete word" button is not offered here
+      if (del) del.remove();
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'sbtn del cat-remove'; b.setAttribute('data-id', id); b.textContent = 'カテゴリーから外す';
+      b.title = 'このカテゴリーからだけ外します（単語帳には残ります）';
+      act.appendChild(b);
+    });
+  }
+
+  /* ---------- create / rename ---------- */
+  function openName(mode){
+    nameMode = mode;
+    $('cat-name-title').textContent = mode.type === 'create' ? '新規カテゴリー' : 'カテゴリー名を変更';
+    var inp = $('cat-name-input');
+    inp.value = mode.type === 'rename' ? byId(mode.id).name : '';
+    $('cat-name-modal').showModal();
+    setTimeout(function(){ inp.focus(); inp.select(); }, 30);
+  }
+  function submitName(){
+    if (!nameMode) return;
+    var v = $('cat-name-input').value.replace(/\s+/g, ' ').trim();
+    if (!v) { toast('カテゴリー名を入力してください。'); return; }
+    if (v.length > 40) { toast('カテゴリー名は40文字以内にしてください。'); return; }
+    var self = nameMode.type === 'rename' ? nameMode.id : null;
+    if (cats.some(function(c){ return c.id !== self && c.name.toLowerCase() === v.toLowerCase(); })) { toast('同じ名前のカテゴリーがすでにあります。'); return; }
+    if (nameMode.type === 'create') {
+      var c = { id: newId(), name: v, wordIds: [], createdAt: Date.now() };
+      cats.push(c);
+      if (!save()) return;
+      closeDlg('cat-name-modal'); curId = null; renderCats();
+      openPicker(c.id);                                                  // right after creating: choose words from the registered list
+    } else {
+      var t = byId(nameMode.id); if (!t) return;
+      t.name = v; if (!save()) return;
+      closeDlg('cat-name-modal'); renderCats(); toast('名前を変更しました。');
+    }
+  }
+  function removeCat(id){
+    var c = byId(id); if (!c) return;
+    if (!confirm('カテゴリー「' + c.name + '」を削除しますか？\n登録済みの単語は削除されません。')) return;
+    cats = cats.filter(function(x){ return x.id !== id; });
+    save(); if (curId === id) curId = null; renderCats();
+  }
+
+  /* ---------- word picker ---------- */
+  function openPicker(cid){
+    var c = byId(cid); if (!c) return;
+    picker = { cid: cid, sel: new Set(), existing: new Set(c.wordIds) };
+    $('cat-picker-title').textContent = '「' + c.name + '」に単語を追加';
+    $('cat-picker-search').value = '';
+    renderPicker();
+    $('cat-picker-modal').showModal();
+  }
+  function pickerList(){
+    var q = $('cat-picker-search').value.trim().toLowerCase();
+    return words.slice().sort(azCmp).filter(function(w){
+      return !q || String(w.term).toLowerCase().indexOf(q) >= 0 || (w.meanings || []).some(function(m){ return String(m.meaning || '').toLowerCase().indexOf(q) >= 0; });
+    });
+  }
+  function renderPicker(){
+    if (!picker) return;
+    var list = pickerList(), box = $('cat-picker-list');
+    box.innerHTML = list.length ? list.map(function(w){
+      var id = String(w.id), added = picker.existing.has(id), sel = picker.sel.has(id);
+      var first = (w.meanings && w.meanings[0] && w.meanings[0].meaning) || '';
+      return '<label class="pick-row' + (added ? ' added' : '') + (sel ? ' sel' : '') + '">' +
+        '<input type="checkbox" data-id="' + escapeAttr(id) + '"' + (added || sel ? ' checked' : '') + (added ? ' disabled' : '') + '>' +
+        '<span class="pick-term">' + escapeHtml(w.term) + '</span><span class="pick-mean">' + escapeHtml(first) + '</span>' +
+        (added ? '<span class="pick-added">追加済み</span>' : '') + '</label>';
+    }).join('') : '<div class="empty" style="padding:28px 0">' + (words.length ? '該当する単語がありません。' : '登録済みの単語がありません。') + '</div>';
+    var n = picker.sel.size;
+    $('cat-pick-count').textContent = '選択中 ' + n + '語';
+    var b = $('cat-pick-save'); b.textContent = n ? n + '語を追加' : '追加'; b.disabled = n === 0;
+  }
+  function commitPicker(){
+    if (!picker) return;
+    var c = byId(picker.cid); if (!c) return;
+    var add = [];
+    picker.sel.forEach(function(id){ if (c.wordIds.indexOf(id) < 0) add.push(id); });   // never duplicates inside one category
+    c.wordIds = c.wordIds.concat(add);
+    if (!save()) return;
+    closeDlg('cat-picker-modal'); picker = null;
+    renderCats();
+    if (add.length) toast(add.length + '語をカテゴリーに追加しました。');
+  }
+
+  /* ---------- events ---------- */
+  $('cat-new').addEventListener('click', function(){ openName({ type: 'create' }); });
+  $('cat-name-save').addEventListener('click', submitName);
+  $('cat-name-input').addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); submitName(); } });
+  $('cat-list').addEventListener('click', function(e){
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var id = b.closest('.cat-card').getAttribute('data-cid');
+    var act = b.getAttribute('data-act');
+    if (act === 'open') { curId = id; $('cat-search').value = ''; renderCats(); window.scrollTo(0, 0); }
+    else if (act === 'rename') openName({ type: 'rename', id: id });
+    else if (act === 'delete') removeCat(id);
+  });
+  $('cat-back').addEventListener('click', function(){ curId = null; renderCats(); window.scrollTo(0, 0); });
+  $('cat-search').addEventListener('input', function(){ var c = curId && byId(curId); if (c) renderDetail(c); });
+  $('cat-add-words').addEventListener('click', function(){ if (curId) openPicker(curId); });
+  $('cat-rename').addEventListener('click', function(){ if (curId) openName({ type: 'rename', id: curId }); });
+  $('cat-delete').addEventListener('click', function(){ if (curId) removeCat(curId); });
+  $('cat-word-list').addEventListener('click', function(e){
+    var b = e.target.closest('.cat-remove'); if (!b) return;
+    var c = curId && byId(curId), id = b.getAttribute('data-id'); if (!c) return;
+    var w = wordOf(id);
+    if (!confirm('「' + (w ? w.term : '') + '」をカテゴリー「' + c.name + '」から外しますか？\n単語帳からは削除されません。')) return;
+    c.wordIds = c.wordIds.filter(function(x){ return x !== id; });
+    save(); renderDetail(c);
+  });
+  $('cat-picker-search').addEventListener('input', renderPicker);
+  $('cat-picker-list').addEventListener('change', function(e){
+    var cb = e.target; if (!cb || !cb.getAttribute) return;
+    var id = cb.getAttribute('data-id'); if (!id || !picker) return;
+    if (cb.checked) picker.sel.add(id); else picker.sel.delete(id);
+    renderPicker();
+  });
+  $('cat-pick-all').addEventListener('click', function(){ if (!picker) return; pickerList().forEach(function(w){ var id = String(w.id); if (!picker.existing.has(id)) picker.sel.add(id); }); renderPicker(); });
+  $('cat-pick-none').addEventListener('click', function(){ if (!picker) return; picker.sel.clear(); renderPicker(); });
+  $('cat-pick-save').addEventListener('click', commitPicker);
+
+  /* backup of the category data only (word backup is unchanged) */
+  $('cat-export').addEventListener('click', function(){
+    var data = { type: 'regalia-categories', version: 1, exportedAt: new Date().toISOString(),
+      categories: cats.map(function(c){ return { id: c.id, name: c.name, wordIds: c.wordIds, terms: catWords(c).map(function(w){ return w.term; }) }; }) };
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    a.download = 'regalia-categories-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click(); URL.revokeObjectURL(a.href);
+  });
+  $('cat-import').addEventListener('change', function(e){
+    var f = e.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try {
+        var p = JSON.parse(r.result), arr = Array.isArray(p) ? p : (p && p.categories);
+        if (!Array.isArray(arr) || !arr.every(function(c){ return c && typeof c.name === 'string' && Array.isArray(c.wordIds); })) throw new Error('format');
+        if (!confirm('現在のカテゴリー（' + cats.length + '件）を、読み込んだ内容（' + arr.length + '件）に置き換えますか？\n単語データは変わりません。')) return;
+        cats = arr.map(function(c){ return { id: String(c.id || newId()), name: c.name.trim() || '無題', wordIds: uniq(c.wordIds.map(String)), createdAt: Date.now() }; });
+        save(); curId = null; renderCats(); toast('カテゴリーを読み込みました。');
+      } catch(err) { toast('カテゴリーのJSONを読み込めませんでした。'); }
+    };
+    r.readAsText(f); e.target.value = '';
+  });
+
+  /* ---------- tab wiring (existing tabs untouched) ---------- */
+  var origSwitch = window.switchTab;
+  window.switchTab = function(tab){
+    var isCat = tab === 'cat';
+    $('view-cat').classList.toggle('hidden', !isCat);
+    $('tab-cat').classList.toggle('on', isCat);
+    if (isCat) {
+      $('view-list').classList.add('hidden'); $('view-quiz').classList.add('hidden');
+      $('tab-list').classList.remove('on'); $('tab-quiz').classList.remove('on');
+      $('word-list-container').innerHTML = '';                              // avoid duplicate element ids while the category view is open
+      renderCats();
+    } else origSwitch(tab);
+  };
+  /* keep the category view in sync when a word changes (star, mastered, edit, AI ...) */
+  var prevRender = window.renderWordList;
+  window.renderWordList = function(){
+    var r = prevRender.apply(this, arguments);
+    if (!$('view-cat').classList.contains('hidden')) { $('word-list-container').innerHTML = ''; renderCats(); }
+    return r;
+  };
+
+  load();
+})();
+</script>
+<script id="speech-js">
+/* ===== More natural read-aloud =====
+   - picks the best English voice available on the device (neural / enhanced / Google voices first)
+   - reads long sentences clause by clause (natural pauses, avoids cut-offs)
+   - slightly slower, steady pace; single words a bit slower still
+   - optional voice choice in Settings (own key: regalia_tts_voice_v1) */
+(function(){
+  'use strict';
+  if (!('speechSynthesis' in window)) return;
+  var synth = window.speechSynthesis, VKEY = 'regalia_tts_voice_v1';
+  var NOVELTY = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|princess)\b/i;
+  var voices = [];
+  function refresh(){ try { voices = synth.getVoices() || []; } catch(e){ voices = []; } fillSelect(); }
+  function score(v){
+    var n = v.name || '', l = (v.lang || '').replace('_', '-');
+    if (!/^en/i.test(l)) return -1000;
+    var s = 0;
+    if (/natural|neural|online/i.test(n)) s += 60;                 // Microsoft neural voices (Edge / Windows)
+    if (/premium|enhanced|siri/i.test(n)) s += 50;                 // Apple high-quality voices
+    if (/google/i.test(n)) s += 40;                                // Chrome / Android Google voices
+    if (/\b(samantha|ava|allison|evan|nicky|zoe|tom|aaron|susan|serena|daniel|moira|karen|jenny|aria|guy|sonia)\b/i.test(n)) s += 22;
+    if (/en-US/i.test(l)) s += 10; else if (/en-GB/i.test(l)) s += 7; else if (/en-(AU|CA|IE)/i.test(l)) s += 3;
+    if (NOVELTY.test(n)) s -= 200;
+    if (/compact/i.test(n)) s -= 20;
+    if (v.default) s += 2;
+    return s;
+  }
+  function chosen(){
+    var saved = ''; try { saved = localStorage.getItem(VKEY) || ''; } catch(e){}
+    if (saved) { var m = voices.find(function(v){ return v.name === saved; }); if (m) return m; }
+    var best = null, bs = -Infinity;
+    voices.forEach(function(v){ var s = score(v); if (s > bs) { bs = s; best = v; } });
+    return bs > -1000 ? best : null;
+  }
+  /* split into sentences, then long sentences at commas, so each utterance sounds like one natural phrase */
+  function chunks(text){
+    text = String(text).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s*[\u2014\u2013]\s*/g, ', ').replace(/\s+/g, ' ').trim();
+    var sents = text.match(/[^.!?;:]+[.!?;:]*["')\]]*/g) || [text], out = [];
+    sents.forEach(function(s){
+      s = s.trim(); if (!s) return;
+      if (s.split(' ').length <= 14) { out.push(s); return; }
+      var parts = s.match(/[^,]+,?/g) || [s], cur = '';
+      parts.forEach(function(p){
+        cur = cur ? cur + p : p;
+        if (cur.trim().split(' ').length >= 5) { out.push(cur.trim()); cur = ''; }
+      });
+      if (cur.trim()) { if (out.length && cur.trim().split(' ').length < 3) out[out.length - 1] += ' ' + cur.trim(); else out.push(cur.trim()); }
+    });
+    return out.length ? out : [text];
+  }
+  function say(text){
+    text = String(text || '').trim(); if (!text) return;
+    var v = chosen(), n = text.split(/\s+/).length, rate = n <= 3 ? 0.85 : 0.93;
+    try { synth.cancel(); } catch(e){}
+    chunks(text).forEach(function(p){
+      var u = new SpeechSynthesisUtterance(p);
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+      u.rate = rate; u.pitch = 1; u.volume = 1;
+      synth.speak(u);
+    });
+  }
+  window.speakText = function(text){
+    if (voices.length) { say(text); return; }
+    refresh();
+    if (voices.length) { say(text); return; }
+    setTimeout(function(){ refresh(); say(text); }, 250);          // voices load asynchronously on some browsers
+  };
+  window.__ttsDebug = { score: score, chunks: chunks, chosen: chosen, refresh: refresh };
+
+  /* optional voice choice in Settings */
+  function fillSelect(){
+    var sel = document.getElementById('tts-voice'); if (!sel) return;
+    var saved = ''; try { saved = localStorage.getItem(VKEY) || ''; } catch(e){}
+    var en = voices.filter(function(v){ return /^en/i.test((v.lang || '').replace('_', '-')) && !NOVELTY.test(v.name || ''); })
+      .sort(function(a, b){ return score(b) - score(a); });
+    sel.innerHTML = '<option value="">自動（おすすめ）</option>' + en.map(function(v){
+      return '<option value="' + escapeAttr(v.name) + '"' + (v.name === saved ? ' selected' : '') + '>' + escapeHtml(v.name) + ' (' + escapeHtml(v.lang) + ')</option>';
+    }).join('');
+  }
+  var sel = document.getElementById('tts-voice');
+  if (sel) sel.addEventListener('change', function(){ try { if (sel.value) localStorage.setItem(VKEY, sel.value); else localStorage.removeItem(VKEY); } catch(e){} });
+  var test = document.getElementById('tts-test');
+  if (test) test.addEventListener('click', function(){ window.speakText('Having entered the great hall, the knight knelt before the throne.'); });
+  refresh();
+  if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', refresh); else synth.onvoiceschanged = refresh;
 })();
 </script>
 <div id="royal-fx" aria-hidden="true"><div class="fx-shine"></div><div class="fx-crown"></div><p class="fx-title">ROYAL MODE</p><p class="fx-sub"></p></div>
