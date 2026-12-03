@@ -278,14 +278,13 @@ html[data-royal] .spin{border-color:#1a1405;border-right-color:transparent}
 /* ===== sort / tap-to-show examples & translations / cloze quiz ===== */
 .peek-hint{margin:10px 0 0;font-size:.78rem}
 /* Collapsed card = English word only (+ its normal buttons). Everything else is hidden, no empty boxes. */
-:is(#word-list-container,#cat-word-list) .entry:not(.open) .meanings,:is(#word-list-container,#cat-word-list) .entry:not(.open) .note,:is(#word-list-container,#cat-word-list) .entry:not(.open) .entry-head .tag,:is(#word-list-container,#cat-word-list) .entry:not(.open) .ja-gen{display:none}
+:is(#word-list-container,#cat-word-list) .entry:not(.open) .meanings,:is(#word-list-container,#cat-word-list) .entry:not(.open) .entry-head .tag,:is(#word-list-container,#cat-word-list) .entry:not(.open) .ja-gen{display:none}
 :is(#word-list-container,#cat-word-list) .entry.open .meanings{animation:peekIn .16s ease-out}
 .view-toggle{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .view-toggle.on,html[data-royal] .view-toggle.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .ja-gen{margin:8px 0 0 30px}
-.note{margin-top:14px;padding:10px 14px;border-left:3px solid var(--accent);background:var(--soft);border-radius:var(--r);font-size:.88rem;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
-.note-l{display:inline-block;margin-right:8px;padding:0 7px;font-size:.7rem;border-radius:99px;background:var(--accent-soft);color:var(--accent);vertical-align:1px}
-:is(#word-list-container,#cat-word-list) .entry.open .note{animation:peekIn .16s ease-out}
+.note{flex:0 0 100%;margin:0;padding:0 2px;font-size:.78rem;line-height:1.6;color:var(--sub);white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.entry.open .note{display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible}
 :is(#word-list-container,#cat-word-list) .ex .ja:empty::before{content:"日本語訳は未登録です";font-style:italic;opacity:.8}
 @keyframes peekIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 
@@ -347,6 +346,14 @@ html[data-royal] .spin{border-color:#1a1405;border-right-color:transparent}
 #cat-picker-modal .d-body.scroll{flex:1;min-height:0;overflow-y:auto}
 html[data-royal] .cat-card,html[data-royal] .pick-row{border-color:rgba(212,175,55,.4);background:linear-gradient(180deg,#0f1530,#0b1025)}
 html[data-royal] .pick-row.sel{background:var(--accent-soft);border-color:#d4af37}
+</style>
+<style id="drag-css">
+:is(#word-list-container,#cat-word-list) .term{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.drag-ph{box-sizing:border-box;border:2px dashed var(--accent);border-radius:var(--r);background:var(--accent-soft)}
+.entry.dragging{position:fixed;z-index:60;margin:0;pointer-events:none;border-color:var(--accent);box-shadow:0 14px 34px rgba(0,0,0,.3);transform:scale(1.02) rotate(.4deg);transition:none}
+html.sorting,html.sorting body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.sorting *{cursor:grabbing!important}
+html[data-royal] .drag-ph{border-color:#d4af37}
 </style>
 <style id="opening-css">
 /* ===== Opening sequence (independent of app styles) ===== */
@@ -472,7 +479,7 @@ html.op-lock,html.op-lock body{overflow:hidden!important}
         <option value="favorite">お気に入り</option>
       </select>
       <select id="sort-order" class="field" onchange="renderWordList()" aria-label="並び順">
-        <option value="added">登録順</option>
+        <option value="added">手動順</option>
         <option value="az">A → Z</option>
       </select>
       <button class="btn primary" onclick="openWordModal()">単語を追加</button>
@@ -482,7 +489,7 @@ html.op-lock,html.op-lock body{overflow:hidden!important}
       <div><b id="stat-mastered">0</b><span>習得済み</span></div>
       <div><b id="stat-details">0 / 0</b><span>意味 / 例文</span></div>
     </div>
-    <p class="muted peek-hint">「意味・例文を表示」をタップすると、単語の日本語訳・例文・例文の日本語訳をまとめて表示／非表示できます。</p>
+    <p class="muted peek-hint">「意味・例文を表示」をタップすると、単語の日本語訳・例文・例文の日本語訳をまとめて表示／非表示できます。英単語を長押ししてドラッグすると並べ替えできます（並び順が「手動順」のとき）。</p>
     <div id="word-list-container"></div>
   </section>
 
@@ -513,6 +520,7 @@ html.op-lock,html.op-lock body{overflow:hidden!important}
       <div class="cat-head" style="margin:12px 0 0;gap:6px">
         <button id="cat-rename" class="sbtn" type="button">名前を変更</button>
         <button id="cat-delete" class="sbtn del" type="button">このカテゴリーを削除</button>
+        <select id="cat-sort" class="field" aria-label="並び順" style="width:auto;margin-left:auto"><option value="az">A → Z</option><option value="manual">手動順</option></select>
       </div>
       <div id="cat-word-list"></div>
     </div>
@@ -793,6 +801,7 @@ function entryHtml(w) {
         <h3 class="term">${escapeHtml(w.term)}</h3>
         <button class="spk" data-speak="${escapeAttr(w.term)}" aria-label="発音を聞く">${SPK}</button>
         ${w.meanings.length > 1 ? `<span class="tag">多義語 ${w.meanings.length}</span>` : ''}
+        ${w.note ? `<div class="note">${escapeHtml(w.note)}</div>` : ''}
         <div class="actions">
           <button class="sbtn ${w.mastered ? 'ok' : ''}" onclick="toggleMastered('${w.id}')">${w.mastered ? '✓ 習得済み' : '未習得'}</button>
           <button id="ai-card-btn-${w.id}" class="sbtn ai-btn" onclick="complementExistingWord('${w.id}')" title="不足している意味・例文をAIで補う">AI補完</button>
@@ -801,7 +810,6 @@ function entryHtml(w) {
         </div>
       </div>
       <div class="meanings">${meaningsHtml(w)}</div>
-      ${w.note ? `<div class="note"><span class="note-l">補足</span>${escapeHtml(w.note)}</div>` : ''}
     </article>`;
 }
 
@@ -1454,6 +1462,8 @@ checkUpdate();
   'use strict';
   var CAT_KEY = 'regalia_categories_v1';
   var cats = [], curId = null, picker = null, nameMode = null;
+  var CATSORT_KEY = 'regalia_catsort_v1', catSort = 'az';
+  try { var cs = localStorage.getItem(CATSORT_KEY); if (cs === 'manual' || cs === 'az') catSort = cs; } catch(e){}
 
   var newId = function(){ return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); };
   var uniq = function(a){ var s = {}, o = []; a.forEach(function(x){ if (!s[x]) { s[x] = 1; o.push(x); } }); return o; };
@@ -1512,7 +1522,8 @@ checkUpdate();
     var all = catWords(c);
     $('cat-detail-count').textContent = all.length + '語';
     var q = $('cat-search').value.trim().toLowerCase();
-    var list = all.filter(function(w){ return matches(w, q); }).sort(azCmp);
+    var list = all.filter(function(w){ return matches(w, q); });
+    if (catSort === 'az') list.sort(azCmp);                              // manual = this category's own saved order
     var box = $('cat-word-list');
     box.innerHTML = list.length
       ? list.map(entryHtml).join('')
@@ -1620,6 +1631,23 @@ checkUpdate();
     else if (act === 'delete') removeCat(id);
   });
   $('cat-back').addEventListener('click', function(){ curId = null; renderCats(); window.scrollTo(0, 0); });
+  $('cat-sort').value = catSort;
+  $('cat-sort').addEventListener('change', function(){
+    catSort = $('cat-sort').value === 'manual' ? 'manual' : 'az';
+    try { localStorage.setItem(CATSORT_KEY, catSort); } catch(e){}
+    var c = curId && byId(curId); if (c) renderDetail(c);
+  });
+  window.catsApi = {
+    isManual: function(){ return catSort === 'manual'; },
+    commit: function(oldIds, newIds){                                    // reorder inside THIS category only
+      var c = curId && byId(curId); if (!c) return;
+      var set = new Set(oldIds), P = [];
+      c.wordIds.forEach(function(id, i){ if (set.has(id)) P.push(i); });
+      if (P.length !== newIds.length) return;
+      newIds.forEach(function(id, k){ c.wordIds[P[k]] = id; });
+      save();
+    }
+  };
   $('cat-search').addEventListener('input', function(){ var c = curId && byId(curId); if (c) renderDetail(c); });
   $('cat-add-words').addEventListener('click', function(){ if (curId) openPicker(curId); });
   $('cat-rename').addEventListener('click', function(){ if (curId) openName({ type: 'rename', id: curId }); });
@@ -1776,6 +1804,162 @@ checkUpdate();
   if (test) test.addEventListener('click', function(){ window.speakText('Having entered the great hall, the knight knelt before the throne.'); });
   refresh();
   if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', refresh); else synth.onvoiceschanged = refresh;
+})();
+</script>
+<script id="drag-js">
+/* ===== Long-press + drag to reorder words (main list and category lists) =====
+   - Main list: manual order lives in its own key (regalia_order_v1); the word data / words array is never reordered.
+   - Category list: the category's own word-id order (regalia_categories_v1) is the manual order, independent per category.
+   - Dragging is only active in "手動順"; "A → Z" never touches the stored manual order. */
+(function(){
+  'use strict';
+  var ORDER_KEY = 'regalia_order_v1';
+  var sortSel = $('sort-order');
+
+  /* ----- manual order of the main list ----- */
+  function loadOrder(){
+    try { var p = JSON.parse(localStorage.getItem(ORDER_KEY) || 'null'); if (p && Array.isArray(p.main)) return p.main.map(String); } catch(e){}
+    return [];
+  }
+  function saveOrder(ids){
+    try { localStorage.setItem(ORDER_KEY, JSON.stringify({ version: 1, main: ids })); }
+    catch(e) { toast('並び順を保存できませんでした。'); }
+  }
+  function posMap(order){ var m = {}; order.forEach(function(id, i){ if (!(id in m)) m[id] = i; }); return m; }
+  /* known words follow the saved order; words added later (not in the saved order) stay on top, like before */
+  function applyManual(list){
+    var order = loadOrder(); if (!order.length) return list;
+    var pos = posMap(order), fresh = [], known = [];
+    list.forEach(function(w){ (String(w.id) in pos ? known : fresh).push(w); });
+    known.sort(function(a, b){ return pos[String(a.id)] - pos[String(b.id)]; });
+    var out = fresh.concat(known); list.length = 0; Array.prototype.push.apply(list, out);
+    return list;
+  }
+  var prevSort = window.sortWordList;
+  window.sortWordList = function(list){ return sortSel.value === 'az' ? prevSort(list) : applyManual(list); };
+  function effectiveOrder(){
+    var ids = words.map(function(w){ return String(w.id); }), pos = posMap(loadOrder());
+    var fresh = ids.filter(function(id){ return !(id in pos); });
+    var known = ids.filter(function(id){ return id in pos; }).sort(function(a, b){ return pos[a] - pos[b]; });
+    return fresh.concat(known);
+  }
+  function commitMain(oldIds, newIds){
+    var F = effectiveOrder(), set = new Set(oldIds), P = [];
+    F.forEach(function(id, i){ if (set.has(id)) P.push(i); });
+    if (P.length !== newIds.length) return;                 // the shown words take over exactly the slots they occupied
+    newIds.forEach(function(id, k){ F[P[k]] = id; });
+    saveOrder(F);
+  }
+
+  /* ----- generic long-press drag sorting ----- */
+  function makeSortable(box, opt){
+    var HOLD = 380, MOVE = 10, st = null, hinted = false, suppressUntil = 0;
+    var kids = function(){ return Array.prototype.filter.call(box.children, function(c){ return c.classList.contains('entry'); }); };
+    var idsOf = function(){ return kids().map(function(c){ return c.getAttribute('data-id'); }); };
+
+    box.addEventListener('pointerdown', function(e){
+      if (st) return;
+      var term = e.target.closest && e.target.closest('.term');
+      if (!term || !box.contains(term)) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      var el = term.closest('.entry'); if (!el || el.parentNode !== box) return;
+      st = { el: el, id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, active: false, timer: null, raf: 0 };
+      st.timer = setTimeout(begin, HOLD);
+      document.addEventListener('pointermove', onMove, true);
+      document.addEventListener('pointerup', onUp, true);
+      document.addEventListener('pointercancel', onCancel, true);
+      document.addEventListener('keydown', onKey, true);
+    });
+    box.addEventListener('click', function(e){ if (performance.now() < suppressUntil) { e.stopPropagation(); e.preventDefault(); } }, true);
+    box.addEventListener('contextmenu', function(e){ if (e.target.closest && e.target.closest('.term')) e.preventDefault(); });
+    box.addEventListener('dragstart', function(e){ e.preventDefault(); });
+
+    function blockTouch(e){ if (st && st.active && e.cancelable) e.preventDefault(); }   // no page scroll while dragging
+    function begin(){
+      if (!st) return;
+      st.timer = null;
+      if (!opt.enabled()) {                                   // A→Z mode: explain once, change nothing
+        if (!hinted) { hinted = true; toast('ドラッグで並べ替えるには、並び順を「手動順」にしてください。'); }
+        cleanup(); return;
+      }
+      var el = st.el, r = el.getBoundingClientRect();
+      st.oldIds = idsOf(); st.grab = st.y - r.top; st.h = r.height;
+      var ph = document.createElement('div'); ph.className = 'drag-ph'; ph.style.height = r.height + 'px';
+      box.insertBefore(ph, el); st.ph = ph;
+      el.classList.add('dragging');
+      el.style.left = r.left + 'px'; el.style.top = r.top + 'px'; el.style.width = r.width + 'px';
+      document.documentElement.classList.add('sorting');
+      document.addEventListener('touchmove', blockTouch, { passive: false });
+      st.active = true;
+      try { if (navigator.vibrate) navigator.vibrate(12); } catch(_){}
+      st.raf = requestAnimationFrame(auto);
+    }
+    function update(){
+      if (!st || !st.active) return;
+      if (!st.el.isConnected || !st.ph.isConnected) { finish(false); return; }   // list was re-rendered underneath us
+      var el = st.el, top = st.y - st.grab, center = st.y;                 // the slot follows the finger, not the card centre (tall cards stay predictable)
+      el.style.top = top + 'px';
+      var sibs = kids().filter(function(c){ return c !== el; });
+      var target = null;
+      for (var i = 0; i < sibs.length; i++) { var r = sibs[i].getBoundingClientRect(); if (r.top + r.height / 2 > center) { target = sibs[i]; break; } }
+      var cur = st.ph.nextElementSibling;
+      while (cur && !cur.classList.contains('entry')) cur = cur.nextElementSibling;
+      if (cur === el) cur = null;
+      if (target === cur) return;                              // insertion slot unchanged
+      var before = sibs.map(function(c){ return [c, c.getBoundingClientRect().top]; });
+      if (target) box.insertBefore(st.ph, target); else box.appendChild(st.ph);
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce) before.forEach(function(b){                  // other words glide aside so the slot is obvious
+        var dy = b[1] - b[0].getBoundingClientRect().top;
+        if (Math.abs(dy) > 1 && b[0].animate) b[0].animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 160, easing: 'ease-out' });
+      });
+    }
+    function auto(){
+      if (!st || !st.active) return;
+      var bar = document.querySelector('.bar'), zoneTop = (bar ? bar.getBoundingClientRect().bottom : 0) + 60, zoneBot = window.innerHeight - 90, dy = 0;
+      if (st.y < zoneTop) dy = -Math.min(18, (zoneTop - st.y) / 6 + 3);
+      else if (st.y > zoneBot) dy = Math.min(18, (st.y - zoneBot) / 6 + 3);
+      if (dy) { window.scrollBy(0, dy); update(); }
+      st.raf = requestAnimationFrame(auto);
+    }
+    function onMove(e){
+      if (!st || e.pointerId !== st.id) return;
+      st.x = e.clientX; st.y = e.clientY;
+      if (!st.active) { if (Math.hypot(st.x - st.sx, st.y - st.sy) > MOVE) cleanup(); return; }   // moved before the hold finished = scrolling
+      e.preventDefault(); update();
+    }
+    function onUp(e){
+      if (!st || e.pointerId !== st.id) return;
+      if (!st.active) { cleanup(); return; }
+      e.preventDefault(); finish(true);
+    }
+    function onCancel(e){ if (!st || e.pointerId !== st.id) return; if (st.active) finish(false); else cleanup(); }
+    function onKey(e){ if (e.key === 'Escape' && st && st.active) finish(false); }
+    function finish(commit){
+      if (!st) return;
+      var el = st.el, ph = st.ph, oldIds = st.oldIds;
+      if (commit && ph && ph.parentNode && el.isConnected) ph.parentNode.insertBefore(el, ph);   // drop into the slot (cancel: the word never left its place)
+      if (ph && ph.parentNode) ph.remove();
+      el.classList.remove('dragging'); el.style.left = el.style.top = el.style.width = '';
+      var newIds = idsOf();
+      if (Math.hypot(st.x - st.sx, st.y - st.sy) > MOVE) suppressUntil = performance.now() + 250;   // only after a real drag (a held press without moving needs no click guard)
+      cleanup();
+      if (commit && oldIds && newIds.join('\u0001') !== oldIds.join('\u0001')) { opt.commit(oldIds, newIds); }
+    }
+    function cleanup(){
+      if (!st) return;
+      clearTimeout(st.timer); cancelAnimationFrame(st.raf);
+      document.removeEventListener('pointermove', onMove, true); document.removeEventListener('pointerup', onUp, true);
+      document.removeEventListener('pointercancel', onCancel, true); document.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('touchmove', blockTouch, { passive: false });
+      document.documentElement.classList.remove('sorting');
+      st = null;
+    }
+  }
+
+  makeSortable($('word-list-container'), { enabled: function(){ return sortSel.value !== 'az'; }, commit: commitMain });
+  makeSortable($('cat-word-list'), { enabled: function(){ return window.catsApi && window.catsApi.isManual(); }, commit: function(o, n){ window.catsApi.commit(o, n); } });
+  renderWordList();
 })();
 </script>
 <script id="notes-js">
