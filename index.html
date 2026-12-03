@@ -278,11 +278,14 @@ html[data-royal] .spin{border-color:#1a1405;border-right-color:transparent}
 /* ===== sort / tap-to-show examples & translations / cloze quiz ===== */
 .peek-hint{margin:10px 0 0;font-size:.78rem}
 /* Collapsed card = English word only (+ its normal buttons). Everything else is hidden, no empty boxes. */
-:is(#word-list-container,#cat-word-list) .entry:not(.open) .meanings,:is(#word-list-container,#cat-word-list) .entry:not(.open) .entry-head .tag,:is(#word-list-container,#cat-word-list) .entry:not(.open) .ja-gen{display:none}
+:is(#word-list-container,#cat-word-list) .entry:not(.open) .meanings,:is(#word-list-container,#cat-word-list) .entry:not(.open) .note,:is(#word-list-container,#cat-word-list) .entry:not(.open) .entry-head .tag,:is(#word-list-container,#cat-word-list) .entry:not(.open) .ja-gen{display:none}
 :is(#word-list-container,#cat-word-list) .entry.open .meanings{animation:peekIn .16s ease-out}
 .view-toggle{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .view-toggle.on,html[data-royal] .view-toggle.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .ja-gen{margin:8px 0 0 30px}
+.note{margin-top:14px;padding:10px 14px;border-left:3px solid var(--accent);background:var(--soft);border-radius:var(--r);font-size:.88rem;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.note-l{display:inline-block;margin-right:8px;padding:0 7px;font-size:.7rem;border-radius:99px;background:var(--accent-soft);color:var(--accent);vertical-align:1px}
+:is(#word-list-container,#cat-word-list) .entry.open .note{animation:peekIn .16s ease-out}
 :is(#word-list-container,#cat-word-list) .ex .ja:empty::before{content:"日本語訳は未登録です";font-style:italic;opacity:.8}
 @keyframes peekIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 
@@ -590,6 +593,10 @@ html.op-lock,html.op-lock body{overflow:hidden!important}
       <div class="mb-top" style="margin-bottom:8px"><span class="lbl" style="margin:0">意味と例文</span><button type="button" class="link accent" onclick="addMeaningBlock()">意味を追加</button></div>
       <div id="meanings-editor-container"></div>
     </div>
+    <div>
+      <label class="lbl" for="input-note">補足説明（任意）</label>
+      <textarea id="input-note" class="field" rows="3" style="font-size:16px;resize:vertical" placeholder="使い分け、覚え方、注意点など自由にメモできます"></textarea>
+    </div>
   </div>
   <div class="d-foot">
     <button class="btn" onclick="closeDlg('word-modal')">キャンセル</button>
@@ -767,7 +774,7 @@ function renderWordList() {
     if (filter === 'mastered' && !w.mastered) return false;
     if (filter === 'favorite' && !w.favorite) return false;
     if (!query) return true;
-    return w.term.toLowerCase().includes(query) || w.meanings.some(m =>
+    return w.term.toLowerCase().includes(query) || (w.note || '').toLowerCase().includes(query) || w.meanings.some(m =>
       (m.meaning || '').toLowerCase().includes(query) ||
       (m.examples || []).some(ex => (ex.en || '').toLowerCase().includes(query) || (ex.ja || '').toLowerCase().includes(query)));
   });
@@ -794,6 +801,7 @@ function entryHtml(w) {
         </div>
       </div>
       <div class="meanings">${meaningsHtml(w)}</div>
+      ${w.note ? `<div class="note"><span class="note-l">補足</span>${escapeHtml(w.note)}</div>` : ''}
     </article>`;
 }
 
@@ -974,6 +982,7 @@ async function saveWord() {
   const term = $('input-term').value.trim();
   if (!term) { toast('英単語・英熟語を入力してください。'); return; }
   const editId = $('edit-word-id').value;
+  const note = $('input-note').value.trim();
   let meanings = collectFormMeanings();
   const needsAi = meanings.length === 0 || meanings.some(m => !m.meaning || !m.examples || m.examples.length === 0);
   const btn = $('btn-save-word');
@@ -991,9 +1000,9 @@ async function saveWord() {
 
   if (editId) {
     const w = words.find(x => x.id === editId);
-    if (w) { w.term = term; w.meanings = meanings; }
+    if (w) { w.term = term; w.meanings = meanings; if (note || 'note' in w) w.note = note; }
   } else {
-    words.unshift({ id: 'w-' + Date.now(), term, mastered: false, favorite: false, meanings });
+    words.unshift({ id: 'w-' + Date.now(), term, mastered: false, favorite: false, meanings, ...(note ? { note } : {}) });
   }
   saveWords();
   btn.disabled = false; btn.innerHTML = orig;
@@ -1474,7 +1483,7 @@ checkUpdate();
   var azCmp = function(a, b){ return azKey(a).localeCompare(azKey(b), 'en', { sensitivity: 'base' }); };
   function matches(w, q){
     if (!q) return true;
-    return String(w.term).toLowerCase().indexOf(q) >= 0 || (w.meanings || []).some(function(m){
+    return String(w.term).toLowerCase().indexOf(q) >= 0 || String(w.note || '').toLowerCase().indexOf(q) >= 0 || (w.meanings || []).some(function(m){
       return String(m.meaning || '').toLowerCase().indexOf(q) >= 0 || (m.examples || []).some(function(ex){
         return String(ex.en || '').toLowerCase().indexOf(q) >= 0 || String(ex.ja || '').toLowerCase().indexOf(q) >= 0; });
     });
@@ -1767,6 +1776,18 @@ checkUpdate();
   if (test) test.addEventListener('click', function(){ window.speakText('Having entered the great hall, the knight knelt before the throne.'); });
   refresh();
   if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', refresh); else synth.onvoiceschanged = refresh;
+})();
+</script>
+<script id="notes-js">
+/* supplementary note per word: optional `note` text on the word; words without a note are never given the field */
+(function(){
+  'use strict';
+  var origOpen = window.openWordModal;
+  window.openWordModal = function(id){
+    origOpen.apply(this, arguments);
+    var w = id ? words.find(function(x){ return x.id === id; }) : null;
+    $('input-note').value = (w && w.note) || '';
+  };
 })();
 </script>
 <div id="royal-fx" aria-hidden="true"><div class="fx-shine"></div><div class="fx-crown"></div><p class="fx-title">ROYAL MODE</p><p class="fx-sub"></p></div>
